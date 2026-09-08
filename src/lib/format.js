@@ -53,3 +53,66 @@ export function nhanNgay(ngay) {
   const dt = new Date(y, m - 1, d)
   return `${THU_VN[dt.getDay()]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`
 }
+
+// ===== Kỳ chi tiêu =====
+// Một kỳ bắt đầu từ ngày 10 của tháng và kết thúc hết ngày 9 tháng sau.
+// Kỳ được đặt tên theo tháng bắt đầu: kỳ "2026-09" là 10/09/2026 đến 09/10/2026.
+export const NGAY_BAT_DAU_KY = 10
+
+function ma(y, m) {
+  return `${y}-${String(m).padStart(2, '0')}`
+}
+
+export function kyCuaNgay(ngay) {
+  const [y, m, d] = String(ngay).split('-').map(Number)
+  if (d >= NGAY_BAT_DAU_KY) return ma(y, m)
+  const t = new Date(y, m - 2, 1)
+  return ma(t.getFullYear(), t.getMonth() + 1)
+}
+
+export function kyHienTai() {
+  return kyCuaNgay(homNay())
+}
+
+export function ngayDauKy(ky) {
+  return `${ky}-${String(NGAY_BAT_DAU_KY).padStart(2, '0')}`
+}
+
+export function ngayCuoiKy(ky) {
+  const [y, m] = String(ky).split('-').map(Number)
+  const d = new Date(y, m, NGAY_BAT_DAU_KY - 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+export function nhanKhoangKy(ky) {
+  const dd = (s) => s.slice(8, 10) + '/' + s.slice(5, 7)
+  return `${dd(ngayDauKy(ky))} – ${dd(ngayCuoiKy(ky))}`
+}
+
+// Toàn bộ các ngày trong kỳ, theo thứ tự tăng dần.
+export function cacNgayTrongKy(ky) {
+  const [y, m] = String(ky).split('-').map(Number)
+  const dau = new Date(y, m - 1, NGAY_BAT_DAU_KY)
+  const cuoi = new Date(y, m, NGAY_BAT_DAU_KY - 1)
+  const ds = []
+  for (let d = new Date(dau); d <= cuoi; d.setDate(d.getDate() + 1)) {
+    ds.push(
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    )
+  }
+  return ds
+}
+
+// Số tiền rút gọn cho ô lịch: 150k, 8,5tr.
+export function formatGon(v) {
+  const n = Math.round(Number(v) || 0)
+  if (n === 0) return ''
+  const dau = n < 0 ? '−' : '+'
+  const a = Math.abs(n)
+  if (a >= 1000000) {
+    const tr = a / 1000000
+    return dau + (tr >= 10 ? String(Math.round(tr)) : tr.toFixed(1).replace('.', ',')) + 'tr'
+  }
+  if (a >= 1000) return dau + Math.round(a / 1000) + 'k'
+  return dau + a
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Nhan, Nut, ONhapTien, Sheet } from './ui'
-import { dichThang, formatTien, nhanThang } from '../lib/format'
+import { dichThang, formatTien, nhanKhoangKy, nhanThang } from '../lib/format'
 
 // Ngưỡng đổi màu thanh tiến độ.
 function mauTheoTiLe(tiLe) {
@@ -27,7 +27,7 @@ export default function NganSach({ thang, danhMuc, nganSachThang, daChiTheoDanhM
       <div className="rounded-3xl bg-white p-4">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-semibold text-slate-600">
-            Hạn mức {nhanThang(thang).toLowerCase()}
+            Hạn mức {nhanThang(thang).toLowerCase()} ({nhanKhoangKy(thang)})
           </span>
           <span className="tabular-nums text-sm text-slate-500">
             {formatTien(tongDaChi)} / {formatTien(tongHanMuc)}
@@ -36,13 +36,13 @@ export default function NganSach({ thang, danhMuc, nganSachThang, daChiTheoDanhM
         <button
           onClick={() => {
             const nguon = dichThang(thang, -1)
-            if (confirm(`Chép hạn mức từ ${nhanThang(nguon).toLowerCase()} sang tháng này? Hạn mức hiện tại sẽ bị thay thế.`)) {
+            if (confirm(`Chép hạn mức từ ${nhanThang(nguon).toLowerCase()} sang kỳ này? Hạn mức hiện tại sẽ bị thay thế.`)) {
               onChep(nguon, thang)
             }
           }}
           className="mt-3 w-full rounded-2xl bg-slate-100 py-3 text-sm font-semibold text-slate-700 active:bg-slate-200"
         >
-          Chép hạn mức từ tháng trước
+          Chép hạn mức từ kỳ trước
         </button>
       </div>
 

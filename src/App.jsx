@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useStore } from './lib/store'
-import { dichThang, nhanThang, thangCuaNgay, thangHienTai } from './lib/format'
+import { dichThang, kyCuaNgay, kyHienTai, nhanKhoangKy, nhanThang } from './lib/format'
 import TongQuan from './components/TongQuan'
 import DanhSachGiaoDich from './components/DanhSachGiaoDich'
 import GiaoDichForm from './components/GiaoDichForm'
@@ -19,7 +19,7 @@ export default function App() {
   const store = useStore()
   const { data } = store
   const [tab, setTab] = useState('nha')
-  const [thang, setThang] = useState(thangHienTai)
+  const [thang, setThang] = useState(kyHienTai)
   const [formMo, setFormMo] = useState(false)
   const [dangSua, setDangSua] = useState(null)
   const [tabKhac, setTabKhac] = useState('danhmuc')
@@ -32,23 +32,25 @@ export default function App() {
   const gdThang = useMemo(
     () =>
       data.giaoDich
-        .filter((g) => thangCuaNgay(g.ngay) === thang)
+        .filter((g) => kyCuaNgay(g.ngay) === thang)
         .sort((a, b) => b.ngay.localeCompare(a.ngay)),
     [data.giaoDich, thang]
   )
 
-  const { tongThu, tongChi, chiTheoDanhMuc } = useMemo(() => {
+  const { tongThu, tongChi, chiTheoDanhMuc, tongTheoNgay } = useMemo(() => {
     let thu = 0
     let chi = 0
     const theoDm = {}
+    const theoNgay = {}
     for (const g of gdThang) {
       if (g.loai === 'thu') thu += g.soTien
       else {
         chi += g.soTien
         theoDm[g.danhMucId] = (theoDm[g.danhMucId] || 0) + g.soTien
       }
+      theoNgay[g.ngay] = (theoNgay[g.ngay] || 0) + (g.loai === 'thu' ? g.soTien : -g.soTien)
     }
-    return { tongThu: thu, tongChi: chi, chiTheoDanhMuc: theoDm }
+    return { tongThu: thu, tongChi: chi, chiTheoDanhMuc: theoDm, tongTheoNgay: theoNgay }
   }, [gdThang])
 
   const nganSachThang = data.nganSach[thang] || {}
@@ -97,7 +99,7 @@ export default function App() {
     else {
       store.themGiaoDich(gd)
       // Nhảy sang tháng của giao dịch vừa nhập để thấy ngay kết quả.
-      const t = thangCuaNgay(gd.ngay)
+      const t = kyCuaNgay(gd.ngay)
       if (t !== thang) setThang(t)
     }
   }
@@ -114,11 +116,12 @@ export default function App() {
             ‹
           </button>
           <button
-            onClick={() => setThang(thangHienTai())}
-            className="text-lg font-bold"
-            title="Về tháng hiện tại"
+            onClick={() => setThang(kyHienTai())}
+            className="leading-tight"
+            title="Về kỳ hiện tại"
           >
-            {nhanThang(thang)}
+            <span className="block text-lg font-bold">{nhanThang(thang)}</span>
+            <span className="block text-xs font-medium text-slate-500">{nhanKhoangKy(thang)}</span>
           </button>
           <button
             onClick={() => setThang(dichThang(thang, 1))}
@@ -133,6 +136,8 @@ export default function App() {
       <main className="px-4 pt-2">
         {tab === 'nha' && (
           <TongQuan
+            ky={thang}
+            tongTheoNgay={tongTheoNgay}
             tongThu={tongThu}
             tongChi={tongChi}
             topChi={topChi}

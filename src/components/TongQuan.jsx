@@ -1,11 +1,12 @@
 import { formatTien, formatTienCoDau } from '../lib/format'
+import Lich from './Lich'
 
-export default function TongQuan({ tongThu, tongChi, topChi, canhBao, onXemNganSach }) {
+export default function TongQuan({ ky, tongTheoNgay, tongThu, tongChi, topChi, canhBao, onXemNganSach }) {
   const soDu = tongThu - tongChi
   return (
     <div className="space-y-3">
       <div className="rounded-3xl bg-slate-900 px-5 py-6 text-white">
-        <div className="text-sm text-slate-300">Số dư tháng này</div>
+        <div className="text-sm text-slate-300">Số dư kỳ này</div>
         <div className={`mt-1 text-4xl font-bold tabular-nums ${soDu < 0 ? 'text-red-400' : ''}`}>
           {formatTienCoDau(soDu)} <span className="text-2xl font-semibold">đ</span>
         </div>
@@ -38,6 +39,8 @@ export default function TongQuan({ tongThu, tongChi, topChi, canhBao, onXemNganS
           </div>
         </button>
       )}
+
+      <Lich ky={ky} tongTheoNgay={tongTheoNgay} />
 
       {topChi.length > 0 && (
         <div className="rounded-3xl bg-white p-4">

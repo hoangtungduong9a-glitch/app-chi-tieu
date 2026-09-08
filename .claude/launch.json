@@ -4,8 +4,9 @@
     {
       "name": "chi-tieu",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "5183"],
-      "port": 5183
+      "runtimeArgs": ["run", "preview", "--", "--port", "5186"],
+      "port": 5186,
+      "url": "http://localhost:5186"
     }
   ]
 }
