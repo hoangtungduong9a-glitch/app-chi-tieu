@@ -18,11 +18,19 @@ export default function TongQuan({
   return (
     <div className="space-y-3">
       <div className="rounded-3xl bg-slate-900 px-5 py-6 text-white">
-        <div className="text-sm text-slate-300">Số dư kỳ này</div>
-        <div className={`mt-1 text-4xl font-bold tabular-nums ${soDu < 0 ? 'text-red-400' : ''}`}>
-          {formatTienCoDau(soDu)} <span className="text-2xl font-semibold">đ</span>
+        <div className="text-sm text-slate-300">Tổng tiền đang có</div>
+        <div
+          className={`mt-1 text-4xl font-bold tabular-nums ${tongTichLuy < 0 ? 'text-red-400' : ''}`}
+        >
+          {formatTienCoDau(tongTichLuy)} <span className="text-2xl font-semibold">đ</span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="mt-4 flex items-baseline justify-between rounded-2xl bg-white/10 px-4 py-3">
+          <span className="text-xs text-slate-300">Số dư kỳ này</span>
+          <span className={`text-xl font-bold tabular-nums ${soDu < 0 ? 'text-red-300' : ''}`}>
+            {formatTienCoDau(soDu)} đ
+          </span>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white/10 px-4 py-3">
             <div className="text-xs text-slate-300">Tổng thu</div>
             <div className="text-lg font-semibold tabular-nums text-green-300">
@@ -35,14 +43,6 @@ export default function TongQuan({
               {formatTien(tongChi)}
             </div>
           </div>
-        </div>
-        <div className="mt-3 flex items-baseline justify-between rounded-2xl bg-white/10 px-4 py-3">
-          <span className="text-xs text-slate-300">Tổng tiền đang có</span>
-          <span
-            className={`text-xl font-bold tabular-nums ${tongTichLuy < 0 ? 'text-red-300' : ''}`}
-          >
-            {formatTienCoDau(tongTichLuy)} đ
-          </span>
         </div>
       </div>
 
