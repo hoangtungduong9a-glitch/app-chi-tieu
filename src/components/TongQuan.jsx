@@ -1,7 +1,19 @@
 import { formatTien, formatTienCoDau } from '../lib/format'
 import Lich from './Lich'
 
-export default function TongQuan({ ky, tongTheoNgay, tongThu, tongChi, topChi, canhBao, onXemNganSach }) {
+export default function TongQuan({
+  ky,
+  tongTheoNgay,
+  tongTichLuy,
+  giaoDich,
+  danhMucMap,
+  onChonGiaoDich,
+  tongThu,
+  tongChi,
+  topChi,
+  canhBao,
+  onXemNganSach
+}) {
   const soDu = tongThu - tongChi
   return (
     <div className="space-y-3">
@@ -24,6 +36,14 @@ export default function TongQuan({ ky, tongTheoNgay, tongThu, tongChi, topChi, c
             </div>
           </div>
         </div>
+        <div className="mt-3 flex items-baseline justify-between rounded-2xl bg-white/10 px-4 py-3">
+          <span className="text-xs text-slate-300">Tổng tiền đang có</span>
+          <span
+            className={`text-xl font-bold tabular-nums ${tongTichLuy < 0 ? 'text-red-300' : ''}`}
+          >
+            {formatTienCoDau(tongTichLuy)} đ
+          </span>
+        </div>
       </div>
 
       {canhBao.length > 0 && (
@@ -40,7 +60,13 @@ export default function TongQuan({ ky, tongTheoNgay, tongThu, tongChi, topChi, c
         </button>
       )}
 
-      <Lich ky={ky} tongTheoNgay={tongTheoNgay} />
+      <Lich
+        ky={ky}
+        tongTheoNgay={tongTheoNgay}
+        giaoDich={giaoDich}
+        danhMucMap={danhMucMap}
+        onChonGiaoDich={onChonGiaoDich}
+      />
 
       {topChi.length > 0 && (
         <div className="rounded-3xl bg-white p-4">

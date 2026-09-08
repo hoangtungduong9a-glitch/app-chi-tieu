@@ -78,6 +78,13 @@ export default function App() {
     [nganSachThang, chiTheoDanhMuc, danhMucMap]
   )
 
+  // Tổng tiền luỹ kế của toàn bộ dữ liệu, không giới hạn theo kỳ.
+  const tongTichLuy = useMemo(
+    () =>
+      data.giaoDich.reduce((s, g) => s + (g.loai === 'thu' ? g.soTien : -g.soTien), 0),
+    [data.giaoDich]
+  )
+
   const soGiaoDichTheoDanhMuc = useMemo(() => {
     const d = {}
     for (const g of data.giaoDich) d[g.danhMucId] = (d[g.danhMucId] || 0) + 1
@@ -138,6 +145,10 @@ export default function App() {
           <TongQuan
             ky={thang}
             tongTheoNgay={tongTheoNgay}
+            tongTichLuy={tongTichLuy}
+            giaoDich={gdThang}
+            danhMucMap={danhMucMap}
+            onChonGiaoDich={moSua}
             tongThu={tongThu}
             tongChi={tongChi}
             topChi={topChi}
