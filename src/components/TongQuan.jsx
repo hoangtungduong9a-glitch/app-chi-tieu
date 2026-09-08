@@ -12,7 +12,9 @@ export default function TongQuan({
   tongChi,
   topChi,
   canhBao,
-  onXemNganSach
+  onXemNganSach,
+  gdGanNhat,
+  onLapLai
 }) {
   const soDu = tongThu - tongChi
   return (
@@ -56,6 +58,29 @@ export default function TongQuan({
           </div>
           <div className="mt-0.5 truncate text-sm text-amber-700">
             {canhBao.map((c) => c.ten).join(', ')}
+          </div>
+        </button>
+      )}
+
+      {gdGanNhat && (
+        <button
+          onClick={onLapLai}
+          className="w-full rounded-2xl bg-white px-4 py-3.5 text-left active:bg-slate-100"
+        >
+          <div className="text-sm font-semibold text-slate-600">Lặp lại giao dịch gần nhất</div>
+          <div className="mt-0.5 flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-[15px] font-medium">
+              {danhMucMap[gdGanNhat.danhMucId]?.ten || 'Không rõ'}
+              {gdGanNhat.ghiChu ? ` · ${gdGanNhat.ghiChu}` : ''}
+            </span>
+            <span
+              className={`shrink-0 tabular-nums font-semibold ${
+                gdGanNhat.loai === 'thu' ? 'text-green-600' : 'text-slate-900'
+              }`}
+            >
+              {gdGanNhat.loai === 'thu' ? '+' : '−'}
+              {formatTien(gdGanNhat.soTien)}
+            </span>
           </div>
         </button>
       )}

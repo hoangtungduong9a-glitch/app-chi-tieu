@@ -116,3 +116,40 @@ export function formatGon(v) {
   if (a >= 1000) return dau + Math.round(a / 1000) + 'k'
   return dau + a
 }
+
+// Gõ tắt số tiền: 50k = 50.000, 1tr2 = 1.200.000, 2tr = 2.000.000, 50k5 = 50.500.
+export function parseTienTat(bieuThuc) {
+  const s = String(bieuThuc || '').toLowerCase().replace(/[^0-9ktr]/g, '')
+  if (!s) return 0
+
+  const phanLe = (chuoi, soChuSo) =>
+    chuoi ? parseInt(chuoi.slice(0, soChuSo).padEnd(soChuSo, '0'), 10) : 0
+
+  let m = s.match(/^(\d*)tr(\d*)$/)
+  if (m) return (m[1] ? parseInt(m[1], 10) : 0) * 1000000 + phanLe(m[2], 6)
+
+  m = s.match(/^(\d*)k(\d*)$/)
+  if (m) return (m[1] ? parseInt(m[1], 10) : 0) * 1000 + phanLe(m[2], 3)
+
+  const so = s.replace(/\D/g, '')
+  return so ? parseInt(so, 10) : 0
+}
+
+// Hiển thị lại biểu thức đang gõ: số thuần thì chấm phân cách, có k/tr thì giữ nguyên.
+export function hienBieuThuc(bieuThuc) {
+  const s = String(bieuThuc || '')
+  if (!s) return ''
+  if (/[ktr]/i.test(s)) return s
+  return maskTien(s)
+}
+
+// Xếp danh mục theo tần suất dùng gần đây, hay dùng nhất lên đầu.
+export function xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai, soGanNhat = 40) {
+  const gan = giaoDich
+    .filter((g) => g.loai === loai)
+    .sort((a, b) => b.ngay.localeCompare(a.ngay))
+    .slice(0, soGanNhat)
+  const diem = {}
+  for (const g of gan) diem[g.danhMucId] = (diem[g.danhMucId] || 0) + 1
+  return danhMuc.filter((d) => d.loai === loai).sort((a, b) => (diem[b.id] || 0) - (diem[a.id] || 0))
+}

@@ -58,8 +58,11 @@ export function useStore() {
     }
   }, [data])
 
+  // Trả về id để nơi gọi có thể hoàn tác giao dịch vừa thêm.
   const themGiaoDich = useCallback((gd) => {
-    setData((d) => ({ ...d, giaoDich: [...d.giaoDich, { ...gd, id: taoId() }] }))
+    const id = taoId()
+    setData((d) => ({ ...d, giaoDich: [...d.giaoDich, { ...gd, id }] }))
+    return id
   }, [])
 
   const suaGiaoDich = useCallback((id, gd) => {

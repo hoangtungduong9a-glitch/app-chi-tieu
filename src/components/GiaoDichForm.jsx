@@ -1,29 +1,30 @@
 import { useEffect, useState } from 'react'
-import { Nhan, Nut, O, ONhapTien, Sheet } from './ui'
-import { homNay } from '../lib/format'
+import { BanPhimSo, Nhan, Nut, O, ODongTien, Sheet, bamPhim } from './ui'
+import { homNay, parseTienTat, xepDanhMucTheoTanSuat } from '../lib/format'
 
-export default function GiaoDichForm({ mo, dong, danhMuc, giaoDich, onLuu, onXoa }) {
+export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDich, onLuu, onXoa }) {
   const [loai, setLoai] = useState('chi')
-  const [soTien, setSoTien] = useState(0)
+  const [bieuThuc, setBieuThuc] = useState('')
   const [danhMucId, setDanhMucId] = useState('')
   const [ngay, setNgay] = useState(homNay())
   const [ghiChu, setGhiChu] = useState('')
   const [loi, setLoi] = useState('')
 
-  const dsTheoLoai = danhMuc.filter((d) => d.loai === loai)
+  const dsTheoLoai = xepDanhMucTheoTanSuat(danhMuc, tatCaGiaoDich, loai)
+  const soTien = parseTienTat(bieuThuc)
 
   useEffect(() => {
     if (!mo) return
     setLoi('')
     if (giaoDich) {
       setLoai(giaoDich.loai)
-      setSoTien(giaoDich.soTien)
+      setBieuThuc(String(giaoDich.soTien))
       setDanhMucId(giaoDich.danhMucId)
       setNgay(giaoDich.ngay)
       setGhiChu(giaoDich.ghiChu || '')
     } else {
       setLoai('chi')
-      setSoTien(0)
+      setBieuThuc('')
       setDanhMucId('')
       setNgay(homNay())
       setGhiChu('')
@@ -66,7 +67,10 @@ export default function GiaoDichForm({ mo, dong, danhMuc, giaoDich, onLuu, onXoa
 
         <div>
           <Nhan>Số tiền</Nhan>
-          <ONhapTien value={soTien} onChange={setSoTien} autoFocus={!giaoDich} />
+          <ODongTien bieuThuc={bieuThuc} onXoaHet={() => setBieuThuc('')} />
+          <div className="mt-2">
+            <BanPhimSo onPhim={(p) => setBieuThuc((b) => bamPhim(b, p))} />
+          </div>
         </div>
 
         <div>

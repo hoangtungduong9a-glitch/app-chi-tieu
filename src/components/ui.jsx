@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { maskTien, parseTien } from '../lib/format'
+import { formatTien, hienBieuThuc, maskTien, parseTien, parseTienTat } from '../lib/format'
 
 // Tấm trượt từ dưới lên, dễ thao tác bằng ngón cái.
 export function Sheet({ mo, dong, tieuDe, children }) {
@@ -82,4 +82,78 @@ export function Nut({ children, bien = 'chinh', className = '', ...rest }) {
       {children}
     </button>
   )
+}
+
+// Ô hiển thị số tiền đang gõ, dùng chung với BanPhimSo bên dưới.
+export function ODongTien({ bieuThuc, onXoaHet }) {
+  const so = parseTienTat(bieuThuc)
+  const coGoTat = /[ktr]/i.test(bieuThuc || '')
+  return (
+    <div className="relative rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="flex items-baseline justify-end gap-2">
+        <span
+          className={`min-h-[40px] text-right text-4xl font-bold tabular-nums ${
+            bieuThuc ? 'text-slate-900' : 'text-slate-300'
+          }`}
+        >
+          {hienBieuThuc(bieuThuc) || '0'}
+        </span>
+        <span className="text-xl font-semibold text-slate-400">đ</span>
+      </div>
+      {coGoTat && so > 0 && (
+        <div className="mt-1 text-right text-sm font-medium text-slate-500">
+          = {formatTien(so)} đ
+        </div>
+      )}
+      {bieuThuc && (
+        <button
+          onClick={onXoaHet}
+          className="absolute left-2 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full text-slate-400 active:bg-slate-200"
+          aria-label="Xóa hết"
+        >
+          ⨯
+        </button>
+      )}
+    </div>
+  )
+}
+
+const PHIM = ['1', '2', '3', 'xoa', '4', '5', '6', 'k', '7', '8', '9', 'tr', 'c', '0', '000', '']
+
+// Bàn phím số riêng của app: luôn hiện sẵn, có phím gõ tắt k và tr.
+export function BanPhimSo({ onPhim }) {
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {PHIM.map((p, i) => {
+        if (p === '') return <div key={`trong-${i}`} />
+        const nhan = p === 'xoa' ? '⌫' : p === 'c' ? 'C' : p
+        const phu = p === 'xoa' || p === 'c' || p === 'k' || p === 'tr'
+        return (
+          <button
+            key={p}
+            onClick={() => onPhim(p)}
+            className={`min-h-[48px] rounded-xl text-xl font-semibold active:bg-slate-300 ${
+              phu ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-900'
+            }`}
+            aria-label={p === 'xoa' ? 'Xóa một ký tự' : p === 'c' ? 'Xóa hết' : nhan}
+          >
+            {nhan}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// Xử lý một phím bấm, trả về biểu thức mới.
+export function bamPhim(bieuThuc, phim) {
+  const s = String(bieuThuc || '')
+  if (phim === 'c') return ''
+  if (phim === 'xoa') return s.endsWith('tr') ? s.slice(0, -2) : s.slice(0, -1)
+  if (phim === 'k' || phim === 'tr') {
+    if (!s || /[ktr]/i.test(s)) return s
+    return s + phim
+  }
+  if (s.replace(/[^0-9]/g, '').length >= 12) return s
+  return s + phim
 }
