@@ -1,0 +1,65 @@
+import { formatTien, formatTienCoDau } from '../lib/format'
+
+export default function TongQuan({ tongThu, tongChi, topChi, canhBao, onXemNganSach }) {
+  const soDu = tongThu - tongChi
+  return (
+    <div className="space-y-3">
+      <div className="rounded-3xl bg-slate-900 px-5 py-6 text-white">
+        <div className="text-sm text-slate-300">Số dư tháng này</div>
+        <div className={`mt-1 text-4xl font-bold tabular-nums ${soDu < 0 ? 'text-red-400' : ''}`}>
+          {formatTienCoDau(soDu)} <span className="text-2xl font-semibold">đ</span>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-white/10 px-4 py-3">
+            <div className="text-xs text-slate-300">Tổng thu</div>
+            <div className="text-lg font-semibold tabular-nums text-green-300">
+              {formatTien(tongThu)}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-white/10 px-4 py-3">
+            <div className="text-xs text-slate-300">Tổng chi</div>
+            <div className="text-lg font-semibold tabular-nums text-red-300">
+              {formatTien(tongChi)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {canhBao.length > 0 && (
+        <button
+          onClick={onXemNganSach}
+          className="w-full rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left"
+        >
+          <div className="text-sm font-semibold text-amber-800">
+            {canhBao.length} danh mục sắp hoặc đã vượt hạn mức
+          </div>
+          <div className="mt-0.5 truncate text-sm text-amber-700">
+            {canhBao.map((c) => c.ten).join(', ')}
+          </div>
+        </button>
+      )}
+
+      {topChi.length > 0 && (
+        <div className="rounded-3xl bg-white p-4">
+          <div className="mb-3 text-sm font-semibold text-slate-600">Chi nhiều nhất</div>
+          <div className="space-y-3">
+            {topChi.map((c) => (
+              <div key={c.id}>
+                <div className="mb-1 flex items-baseline justify-between text-[15px]">
+                  <span className="font-medium">{c.ten}</span>
+                  <span className="tabular-nums font-semibold">{formatTien(c.tong)}</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${c.phanTram}%`, background: c.mau }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
