@@ -7,14 +7,27 @@ import DanhSachGiaoDich from './components/DanhSachGiaoDich'
 import GiaoDichForm from './components/GiaoDichForm'
 import NganSach from './components/NganSach'
 import DanhMuc from './components/DanhMuc'
-import CaiDat from './components/CaiDat'
+import DinhKy from './components/DinhKy'
+import VayMuon from './components/VayMuon'
+import BaoCao from './components/BaoCao'
+import SaoLuu from './components/SaoLuu'
+import { anhHuongTienMat, cacKyDenHan, tongVayMuon } from './lib/nghiepvu'
+import { dayLenDrive } from './lib/drive'
 
 const TAB = [
   { id: 'nhap', ten: 'Nhập' },
   { id: 'nha', ten: 'Tổng quan' },
   { id: 'giaodich', ten: 'Giao dịch' },
-  { id: 'ngansach', ten: 'Hạn mức' },
+  { id: 'baocao', ten: 'Báo cáo' },
   { id: 'khac', ten: 'Khác' }
+]
+
+const MUC_KHAC = [
+  { id: 'ngansach', ten: 'Hạn mức theo danh mục', mo: 'Đặt trần chi cho từng danh mục mỗi kỳ' },
+  { id: 'dinhky', ten: 'Giao dịch định kỳ', mo: 'Tiền nhà, điện nước, học phí hằng tháng' },
+  { id: 'vaymuon', ten: 'Sổ vay mượn', mo: 'Cho vay, đi vay, theo dõi đã trả bao nhiêu' },
+  { id: 'danhmuc', ten: 'Danh mục', mo: 'Thêm, sửa, xóa danh mục thu chi' },
+  { id: 'saoluu', ten: 'Sao lưu và đồng bộ', mo: 'Google Drive, xuất nhập file JSON' }
 ]
 
 export default function App() {
@@ -24,7 +37,7 @@ export default function App() {
   const [thang, setThang] = useState(kyHienTai)
   const [formMo, setFormMo] = useState(false)
   const [dangSua, setDangSua] = useState(null)
-  const [tabKhac, setTabKhac] = useState('danhmuc')
+  const [manKhac, setManKhac] = useState(null)
 
   const danhMucMap = useMemo(
     () => Object.fromEntries(data.danhMuc.map((d) => [d.id, d])),
@@ -81,11 +94,46 @@ export default function App() {
   )
 
   // Tổng tiền luỹ kế của toàn bộ dữ liệu, không giới hạn theo kỳ.
+  // Tổng tiền luỹ kế: toàn bộ giao dịch, cộng ảnh hưởng của sổ vay mượn.
   const tongTichLuy = useMemo(
     () =>
-      data.giaoDich.reduce((s, g) => s + (g.loai === 'thu' ? g.soTien : -g.soTien), 0),
-    [data.giaoDich]
+      data.giaoDich.reduce((s, g) => s + (g.loai === 'thu' ? g.soTien : -g.soTien), 0) +
+      anhHuongTienMat(data.vayMuon),
+    [data.giaoDich, data.vayMuon]
   )
+
+  const { phaiThu, phaiTra } = useMemo(() => tongVayMuon(data.vayMuon), [data.vayMuon])
+
+  // Số kỳ định kỳ đã đến hạn mà chưa ghi, dùng để chấm dấu nhắc.
+  const soDinhKyDenHan = useMemo(
+    () => data.dinhKy.reduce((s, dk) => s + cacKyDenHan(dk).length, 0),
+    [data.dinhKy]
+  )
+
+  // Khoản định kỳ bật tự động thì ghi luôn khi mở app.
+  const daChayTuDong = useRef(false)
+  useEffect(() => {
+    if (daChayTuDong.current) return
+    daChayTuDong.current = true
+    for (const dk of data.dinhKy) {
+      if (!dk.tuDong) continue
+      for (const ngay of cacKyDenHan(dk)) store.ghiDinhKy(dk.id, ngay)
+    }
+  }, [data.dinhKy, store])
+
+  // Đã cấu hình Drive thì tự đẩy bản mới lên sau mỗi thay đổi, gom lại để khỏi gọi liên tục.
+  const lanDau = useRef(true)
+  useEffect(() => {
+    if (!data.caiDat?.driveClientId) return
+    if (lanDau.current) {
+      lanDau.current = false
+      return
+    }
+    const hen = setTimeout(() => {
+      dayLenDrive(data.caiDat.driveClientId, data, false).catch(() => {})
+    }, 20000)
+    return () => clearTimeout(hen)
+  }, [data])
 
   const soGiaoDichTheoDanhMuc = useMemo(() => {
     const d = {}
@@ -203,7 +251,10 @@ export default function App() {
             tongChi={tongChi}
             topChi={topChi}
             canhBao={canhBao}
-            onXemNganSach={() => setTab('ngansach')}
+            onXemNganSach={() => {
+              setTab('khac')
+              setManKhac('ngansach')
+            }}
           />
         )}
 
@@ -211,36 +262,107 @@ export default function App() {
           <DanhSachGiaoDich giaoDich={gdThang} danhMucMap={danhMucMap} onChon={moSua} />
         )}
 
-        {tab === 'ngansach' && (
-          <NganSach
-            thang={thang}
-            danhMuc={data.danhMuc}
-            nganSachThang={nganSachThang}
-            daChiTheoDanhMuc={chiTheoDanhMuc}
-            onDat={store.datNganSach}
-            onChep={store.chepNganSach}
+        {tab === 'baocao' && (
+          <BaoCao
+            ky={thang}
+            giaoDich={data.giaoDich}
+            danhMucMap={danhMucMap}
+            chiTheoDanhMuc={chiTheoDanhMuc}
+            tongChi={tongChi}
+            tongThu={tongThu}
           />
         )}
 
-        {tab === 'khac' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-200/70 p-1">
-              {[
-                { v: 'danhmuc', t: 'Danh mục' },
-                { v: 'dulieu', t: 'Sao lưu' }
-              ].map((x) => (
+        {tab === 'khac' && !manKhac && (
+          <div className="space-y-3">
+            {(phaiThu > 0 || phaiTra > 0) && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white px-4 py-3">
+                  <div className="text-xs text-slate-500">Còn phải thu</div>
+                  <div className="text-lg font-bold tabular-nums text-green-600">
+                    {formatTien(phaiThu)}
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white px-4 py-3">
+                  <div className="text-xs text-slate-500">Còn phải trả</div>
+                  <div className="text-lg font-bold tabular-nums text-red-600">
+                    {formatTien(phaiTra)}
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="overflow-hidden rounded-3xl bg-white">
+              {MUC_KHAC.map((m, i) => (
                 <button
-                  key={x.v}
-                  onClick={() => setTabKhac(x.v)}
-                  className={`min-h-[44px] rounded-xl text-[15px] font-semibold ${
-                    tabKhac === x.v ? 'bg-white text-slate-900' : 'text-slate-600'
+                  key={m.id}
+                  onClick={() => setManKhac(m.id)}
+                  className={`flex w-full items-center gap-3 px-4 py-4 text-left active:bg-slate-50 ${
+                    i > 0 ? 'border-t border-slate-100' : ''
                   }`}
                 >
-                  {x.t}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold">{m.ten}</span>
+                    <span className="block text-sm text-slate-500">{m.mo}</span>
+                  </span>
+                  {m.id === 'dinhky' && soDinhKyDenHan > 0 && (
+                    <span className="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
+                      {soDinhKyDenHan}
+                    </span>
+                  )}
+                  <span className="shrink-0 text-xl text-slate-300">›</span>
                 </button>
               ))}
             </div>
-            {tabKhac === 'danhmuc' ? (
+          </div>
+        )}
+
+        {tab === 'khac' && manKhac && (
+          <div className="space-y-3">
+            <button
+              onClick={() => setManKhac(null)}
+              className="-ml-1 flex min-h-[44px] items-center gap-1 pr-3 text-[15px] font-semibold text-slate-600"
+            >
+              <span className="text-xl">‹</span>
+              {MUC_KHAC.find((m) => m.id === manKhac)?.ten}
+            </button>
+
+            {manKhac === 'ngansach' && (
+              <NganSach
+                thang={thang}
+                danhMuc={data.danhMuc}
+                nganSachThang={nganSachThang}
+                daChiTheoDanhMuc={chiTheoDanhMuc}
+                onDat={store.datNganSach}
+                onChep={store.chepNganSach}
+              />
+            )}
+
+            {manKhac === 'dinhky' && (
+              <DinhKy
+                danhMuc={data.danhMuc}
+                giaoDich={data.giaoDich}
+                dinhKy={data.dinhKy}
+                danhMucMap={danhMucMap}
+                onThem={store.themDinhKy}
+                onSua={store.suaDinhKy}
+                onXoa={store.xoaDinhKy}
+                onGhi={store.ghiDinhKy}
+                onBoQua={store.boQuaDinhKy}
+              />
+            )}
+
+            {manKhac === 'vaymuon' && (
+              <VayMuon
+                vayMuon={data.vayMuon}
+                onThem={store.themVayMuon}
+                onSua={store.suaVayMuon}
+                onXoa={store.xoaVayMuon}
+                onThemLanTra={store.themLanTra}
+                onXoaLanTra={store.xoaLanTra}
+              />
+            )}
+
+            {manKhac === 'danhmuc' && (
               <DanhMuc
                 danhMuc={data.danhMuc}
                 soGiaoDichTheoDanhMuc={soGiaoDichTheoDanhMuc}
@@ -248,11 +370,14 @@ export default function App() {
                 onSua={store.suaDanhMuc}
                 onXoa={store.xoaDanhMuc}
               />
-            ) : (
-              <CaiDat data={data} onNhap={store.nhapDuLieu} />
+            )}
+
+            {manKhac === 'saoluu' && (
+              <SaoLuu data={data} onNhap={store.nhapDuLieu} onDatCaiDat={store.datCaiDat} />
             )}
           </div>
         )}
+
       </main>
 
       {thongBao && (
@@ -274,7 +399,10 @@ export default function App() {
           {TAB.map((t) => (
             <button
               key={t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id)
+                setManKhac(null)
+              }}
               className={`min-h-[60px] px-1 text-[13px] font-semibold ${
                 tab === t.id ? 'text-slate-900' : 'text-slate-400'
               }`}
@@ -285,6 +413,9 @@ export default function App() {
                 }`}
               />
               {t.ten}
+              {t.id === 'khac' && soDinhKyDenHan > 0 && (
+                <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-500 align-middle" />
+              )}
             </button>
           ))}
         </div>

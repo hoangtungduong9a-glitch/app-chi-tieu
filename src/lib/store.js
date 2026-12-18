@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
-const KEY = 'chi-tieu-v1'
+const KEY = 'chi-tieu-v2'
+const KEY_CU = 'chi-tieu-v1'
 
 export const DANH_MUC_MAC_DINH = [
   { id: 'c-anuong', ten: 'Ăn uống', loai: 'chi', mau: '#ef4444' },
@@ -25,23 +26,40 @@ const MAC_DINH = {
   giaoDich: [],
   danhMuc: DANH_MUC_MAC_DINH,
   // nganSach: { "2026-09": { "c-anuong": 3000000 } }
-  nganSach: {}
+  nganSach: {},
+  // dinhKy: khoản lặp hằng tháng, sinh ra giao dịch khi đến ngày
+  dinhKy: [],
+  // vayMuon: sổ cho vay / đi vay, mỗi khoản có danh sách lần trả
+  vayMuon: [],
+  caiDat: { driveClientId: '', xuatLanCuoi: null, dongBoLanCuoi: null }
 }
 
 export function taoId() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 }
 
+// Chuẩn hoá dữ liệu đọc vào, đồng thời nâng cấp bản v1 cũ lên v2.
+function chuanHoa(data) {
+  if (!data || typeof data !== 'object') return MAC_DINH
+  return {
+    giaoDich: Array.isArray(data.giaoDich) ? data.giaoDich : [],
+    danhMuc:
+      Array.isArray(data.danhMuc) && data.danhMuc.length ? data.danhMuc : DANH_MUC_MAC_DINH,
+    nganSach: data.nganSach && typeof data.nganSach === 'object' ? data.nganSach : {},
+    dinhKy: Array.isArray(data.dinhKy) ? data.dinhKy : [],
+    vayMuon: Array.isArray(data.vayMuon) ? data.vayMuon : [],
+    caiDat: { ...MAC_DINH.caiDat, ...(data.caiDat || {}) }
+  }
+}
+
 function doc() {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return MAC_DINH
-    const data = JSON.parse(raw)
-    return {
-      giaoDich: Array.isArray(data.giaoDich) ? data.giaoDich : [],
-      danhMuc: Array.isArray(data.danhMuc) && data.danhMuc.length ? data.danhMuc : DANH_MUC_MAC_DINH,
-      nganSach: data.nganSach && typeof data.nganSach === 'object' ? data.nganSach : {}
-    }
+    if (raw) return chuanHoa(JSON.parse(raw))
+    // Lần đầu chạy bản mới: lấy lại dữ liệu của bản cũ nếu có.
+    const rawCu = localStorage.getItem(KEY_CU)
+    if (rawCu) return chuanHoa(JSON.parse(rawCu))
+    return MAC_DINH
   } catch {
     return MAC_DINH
   }
@@ -100,6 +118,7 @@ export function useStore() {
         nganSach[thang] = conLai
       }
       return {
+        ...d,
         danhMuc: d.danhMuc.filter((x) => x.id !== id),
         giaoDich: d.giaoDich.map((g) =>
           g.danhMucId === id ? { ...g, danhMucId: thayThe ? thayThe.id : '' } : g
@@ -128,12 +147,99 @@ export function useStore() {
   }, [])
 
   const nhapDuLieu = useCallback((json) => {
-    const dm = Array.isArray(json.danhMuc) && json.danhMuc.length ? json.danhMuc : DANH_MUC_MAC_DINH
-    setData({
-      giaoDich: Array.isArray(json.giaoDich) ? json.giaoDich : [],
-      danhMuc: dm,
-      nganSach: json.nganSach && typeof json.nganSach === 'object' ? json.nganSach : {}
+    setData(chuanHoa(json))
+  }, [])
+
+  // ===== Giao dịch định kỳ =====
+  const themDinhKy = useCallback((dk) => {
+    const id = taoId()
+    setData((d) => ({ ...d, dinhKy: [...d.dinhKy, { ...dk, id }] }))
+    return id
+  }, [])
+
+  const suaDinhKy = useCallback((id, dk) => {
+    setData((d) => ({
+      ...d,
+      dinhKy: d.dinhKy.map((x) => (x.id === id ? { ...x, ...dk } : x))
+    }))
+  }, [])
+
+  const xoaDinhKy = useCallback((id) => {
+    setData((d) => ({ ...d, dinhKy: d.dinhKy.filter((x) => x.id !== id) }))
+  }, [])
+
+  // Ghi nhận một kỳ của khoản định kỳ: tạo giao dịch và đánh dấu đã ghi đến ngày đó.
+  const ghiDinhKy = useCallback((id, ngay) => {
+    const idGd = taoId()
+    setData((d) => {
+      const dk = d.dinhKy.find((x) => x.id === id)
+      if (!dk) return d
+      return {
+        ...d,
+        giaoDich: [
+          ...d.giaoDich,
+          {
+            id: idGd,
+            loai: dk.loai,
+            soTien: dk.soTien,
+            danhMucId: dk.danhMucId,
+            ngay,
+            ghiChu: dk.ghiChu || '',
+            tuDinhKy: id
+          }
+        ],
+        dinhKy: d.dinhKy.map((x) => (x.id === id ? { ...x, daGhiDen: ngay } : x))
+      }
     })
+    return idGd
+  }, [])
+
+  // Bỏ qua một kỳ: không tạo giao dịch, chỉ dời mốc đã xử lý.
+  const boQuaDinhKy = useCallback((id, ngay) => {
+    setData((d) => ({
+      ...d,
+      dinhKy: d.dinhKy.map((x) => (x.id === id ? { ...x, daGhiDen: ngay } : x))
+    }))
+  }, [])
+
+  // ===== Sổ vay mượn =====
+  const themVayMuon = useCallback((vm) => {
+    const id = taoId()
+    setData((d) => ({ ...d, vayMuon: [...d.vayMuon, { ...vm, id, lanTra: [] }] }))
+    return id
+  }, [])
+
+  const suaVayMuon = useCallback((id, vm) => {
+    setData((d) => ({
+      ...d,
+      vayMuon: d.vayMuon.map((x) => (x.id === id ? { ...x, ...vm } : x))
+    }))
+  }, [])
+
+  const xoaVayMuon = useCallback((id) => {
+    setData((d) => ({ ...d, vayMuon: d.vayMuon.filter((x) => x.id !== id) }))
+  }, [])
+
+  const themLanTra = useCallback((id, lan) => {
+    setData((d) => ({
+      ...d,
+      vayMuon: d.vayMuon.map((x) =>
+        x.id === id ? { ...x, lanTra: [...(x.lanTra || []), { ...lan, id: taoId() }] } : x
+      )
+    }))
+  }, [])
+
+  const xoaLanTra = useCallback((id, idLan) => {
+    setData((d) => ({
+      ...d,
+      vayMuon: d.vayMuon.map((x) =>
+        x.id === id ? { ...x, lanTra: (x.lanTra || []).filter((l) => l.id !== idLan) } : x
+      )
+    }))
+  }, [])
+
+  const datCaiDat = useCallback((moi) => {
+    setData((d) => ({ ...d, caiDat: { ...d.caiDat, ...moi } }))
   }, [])
 
   return {
@@ -146,6 +252,17 @@ export function useStore() {
     xoaDanhMuc,
     datNganSach,
     chepNganSach,
-    nhapDuLieu
+    nhapDuLieu,
+    themDinhKy,
+    suaDinhKy,
+    xoaDinhKy,
+    ghiDinhKy,
+    boQuaDinhKy,
+    themVayMuon,
+    suaVayMuon,
+    xoaVayMuon,
+    themLanTra,
+    xoaLanTra,
+    datCaiDat
   }
 }

@@ -77,7 +77,7 @@ export function Nut({ children, bien = 'chinh', className = '', ...rest }) {
   return (
     <button
       {...rest}
-      className={`min-h-[52px] w-full rounded-2xl px-4 text-base font-semibold ${kieu} ${className}`}
+      className={`min-h-[52px] w-full rounded-2xl px-4 text-base font-semibold disabled:opacity-50 ${kieu} ${className}`}
     >
       {children}
     </button>
