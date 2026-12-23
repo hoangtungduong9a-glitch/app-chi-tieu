@@ -158,13 +158,18 @@ export default function NhapSaoKe({
                   type="text"
                   inputMode="numeric"
                   value={maskTien(x.soTien)}
-                  onChange={(e) => sua(i, { soTien: parseTien(e.target.value) })}
+                  onChange={(e) => sua(i, { soTien: parseTien(e.target.value), nghiNgo: false })}
                   placeholder="Nhập số tiền"
                   aria-label="Số tiền"
                   className={`min-w-0 flex-1 rounded-xl border px-3 text-right !text-xl font-bold tabular-nums ${
-                    x.soTien ? 'border-slate-200' : 'border-amber-400 bg-amber-50'
+                    x.soTien && !x.nghiNgo ? 'border-slate-200' : 'border-amber-400 bg-amber-50'
                   }`}
                 />
+              </div>
+            )}
+            {x.nghiNgo && x.soTien > 0 && (
+              <div className="mb-1 text-xs font-medium text-amber-700">
+                Số chưa chắc, chạm ảnh để đối chiếu
               </div>
             )}
             <div className="line-clamp-2 break-words text-sm">{x.noiDung || 'Không có nội dung'}</div>

@@ -170,7 +170,7 @@ export function tuChinh(noiDung) {
 export function giongNhau(a, b) {
   if (!a.length || !b.length) return false
   const chung = a.filter((t) => b.includes(t)).length
-  return chung / (a.length + b.length - chung) >= 0.6
+  return chung / (a.length + b.length - chung) >= 0.7
 }
 
 function cachNgay(a, b) {
