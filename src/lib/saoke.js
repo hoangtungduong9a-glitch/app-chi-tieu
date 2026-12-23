@@ -186,14 +186,18 @@ export function phanLoai(ds, giaoDich, danhMuc) {
     .filter((g) => g.ghiChu && map[g.danhMucId])
     .map((g) => ({ g, tu: tuChinh(g.ghiChu) }))
     .reverse()
-  const nhapTay = giaoDich.filter((g) => !g.sk)
+  // Cùng một khoản có thể vào sổ theo ba đường: gõ tay, ảnh chụp, sao kê.
+  const duong = (sk) => (!sk ? 'tay' : sk.startsWith('anh|') ? 'anh' : 'saoke')
   const daGhep = new Set()
 
   return ds.map((x) => {
     const tu = tuChinh(x.noiDung)
     let danhMucId = ''
     let nhom = null
-    const quen = lichSu.find((h) => h.g.loai === x.loai && giongNhau(h.tu, tu))
+    // Ba lần gần nhất phải cùng danh mục mới tin, vì nội dung mặc định của ngân hàng
+    // ("... chuyen tien") giống nhau cho mọi người nhận.
+    const quenDs = lichSu.filter((h) => h.g.loai === x.loai && giongNhau(h.tu, tu)).slice(0, 3)
+    const quen = quenDs.every((h) => h.g.danhMucId === quenDs[0].g.danhMucId) ? quenDs[0] : null
     if (quen) {
       danhMucId = quen.g.danhMucId
       nhom = quen.g.nhom || null
@@ -209,9 +213,10 @@ export function phanLoai(ds, giaoDich, danhMuc) {
     let trung = ''
     if (daNhap.has(x.sk)) trung = 'saoke'
     else {
-      // Khoản đã gõ tay: cùng loại, cùng số tiền, lệch không quá một ngày.
-      const tay = nhapTay.find(
+      // Vào sổ bằng đường khác: cùng loại, cùng số tiền, lệch không quá một ngày.
+      const tay = giaoDich.find(
         (g) =>
+          (!g.sk || duong(g.sk) !== duong(x.sk)) &&
           !daGhep.has(g.id) &&
           g.loai === x.loai &&
           g.soTien === x.soTien &&

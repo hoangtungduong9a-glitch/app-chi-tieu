@@ -33,7 +33,7 @@ const TAB = [
 ]
 
 const MUC_KHAC = [
-  { id: 'saoke', ten: 'Nhập sao kê ngân hàng' },
+  { id: 'saoke', ten: 'Nhập từ ngân hàng' },
   { id: 'ngansach', ten: 'Hạn mức theo danh mục' },
   { id: 'dinhky', ten: 'Giao dịch định kỳ' },
   { id: 'vaymuon', ten: 'Sổ vay mượn' },
@@ -49,6 +49,25 @@ export default function App() {
   const [formMo, setFormMo] = useState(false)
   const [dangSua, setDangSua] = useState(null)
   const [manKhac, setManKhac] = useState(null)
+  const [anhCho, setAnhCho] = useState(null)
+
+  function nhanAnh(files) {
+    setAnhCho(files)
+    setTab('khac')
+    setManKhac('saoke')
+  }
+
+  // Mở từ nút Chia sẻ của Android: lấy ảnh service worker vừa cất.
+  useEffect(() => {
+    if (!location.search.includes('nhan-anh')) return
+    history.replaceState(null, '', location.pathname)
+    caches.open('anh-chia-se').then(async (kho) => {
+      const khoa = await kho.keys()
+      const files = await Promise.all(khoa.map(async (k) => (await kho.match(k)).blob()))
+      await Promise.all(khoa.map((k) => kho.delete(k)))
+      if (files.length) nhanAnh(files)
+    })
+  }, [])
 
   const danhMucMap = useMemo(
     () => Object.fromEntries(data.danhMuc.map((d) => [d.id, d])),
@@ -236,7 +255,7 @@ export default function App() {
 
       <main className="px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
         {tab === 'nhap' && (
-          <NhapNhanh danhMuc={data.danhMuc} giaoDich={data.giaoDich} onLuu={luuGiaoDich} />
+          <NhapNhanh danhMuc={data.danhMuc} giaoDich={data.giaoDich} onLuu={luuGiaoDich} onAnh={nhanAnh} />
         )}
 
         {tab === 'nha' && (
@@ -316,6 +335,8 @@ export default function App() {
 
             {manKhac === 'saoke' && (
               <NhapSaoKe
+                anhCho={anhCho}
+                onDaNhanAnh={() => setAnhCho(null)}
                 giaoDich={data.giaoDich}
                 danhMuc={data.danhMuc}
                 onLuu={(ds) => {

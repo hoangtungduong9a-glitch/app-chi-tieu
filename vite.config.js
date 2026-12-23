@@ -18,6 +18,13 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
+        // Android: chia sẻ ảnh chụp màn hình thẳng vào app.
+        share_target: {
+          action: 'nhan-anh',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'anh', accept: ['image/*'] }] }
+        },
         background_color: '#f8fafc',
         theme_color: '#0f172a',
         icons: [
@@ -27,7 +34,17 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}']
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        // Bộ đọc chữ khá nặng, chỉ tải khi dùng lần đầu rồi giữ lại để chạy offline.
+        globIgnores: ['ocr/**'],
+        importScripts: ['nhan-chia-se.js'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'doc-chu' }
+          }
+        ]
       }
     })
   ]

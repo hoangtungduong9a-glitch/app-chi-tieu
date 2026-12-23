@@ -4,7 +4,7 @@ import { homNay, nhanNgay, parseTien, xepDanhMucTheoTanSuat } from '../lib/forma
 
 // Màn hình nhập giao dịch, là màn hình mở đầu của app.
 // Luồng tối thiểu: gõ số tiền -> chạm danh mục -> chạm Lưu.
-export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
+export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh }) {
   const [loai, setLoai] = useState('chi')
   const [bieuThuc, setBieuThuc] = useState('')
   const [danhMucId, setDanhMucId] = useState('')
@@ -122,6 +122,18 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
             + Ghi chú
           </button>
         )}
+        <label className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-white px-3 text-sm font-medium text-slate-500 active:bg-slate-100">
+          Ảnh chụp
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files.length) onAnh([...e.target.files])
+            }}
+          />
+        </label>
       </div>
 
       {moLich && (

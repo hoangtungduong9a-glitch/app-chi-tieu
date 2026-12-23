@@ -1,15 +1,26 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Nut } from './ui'
-import { formatTien, nhanNgay } from '../lib/format'
+import { formatTien, homNay, maskTien, nhanNgay, parseTien } from '../lib/format'
+import { docCacAnh } from '../lib/docanh'
 import { docFileSaoKe, giongNhau, phanLoai, tuChinh } from '../lib/saoke'
 
-export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBaoCao }) {
+export default function NhapSaoKe({
+  giaoDich,
+  danhMuc,
+  onLuu,
+  onHoanTac,
+  onXemBaoCao,
+  anhCho,
+  onDaNhanAnh
+}) {
   const inputRef = useRef(null)
+  const anhRef = useRef(null)
   const [ds, setDs] = useState([])
   const [roChieu, setRoChieu] = useState(true)
   const [loi, setLoi] = useState('')
-  const [dangDoc, setDangDoc] = useState(false)
+  const [dangDoc, setDangDoc] = useState('')
   const [ketQua, setKetQua] = useState(null)
+  const [xemAnh, setXemAnh] = useState(null)
 
   const nhomGoc = (id) => danhMuc.find((d) => d.id === id)?.nhom || 'thietyeu'
 
@@ -19,7 +30,7 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
     if (!file) return
     setLoi('')
     setKetQua(null)
-    setDangDoc(true)
+    setDangDoc('Đang đọc file...')
     try {
       const kq = await docFileSaoKe(file)
       if (!kq) setLoi('Không tìm thấy bảng giao dịch trong file. Cần file Excel hoặc CSV tải từ ngân hàng.')
@@ -30,9 +41,33 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
     } catch {
       setLoi('Không mở được file. File PDF hoặc file có mật khẩu chưa đọc được.')
     } finally {
-      setDangDoc(false)
+      setDangDoc('')
     }
   }
+
+  async function docAnh(files) {
+    setLoi('')
+    setKetQua(null)
+    setDangDoc('Đang chuẩn bị...')
+    try {
+      // Ảnh không ghi ngày thì lấy ngày của file, thường là ngày chụp.
+      const ngayFile = (f) =>
+        f.lastModified ? new Date(f.lastModified).toLocaleDateString('sv-SE') : homNay()
+      const kq = await docCacAnh(files, ngayFile, (n, tong) => setDangDoc(`Đang đọc ảnh ${n}/${tong}...`))
+      setRoChieu(true)
+      setDs(phanLoai(kq, giaoDich, danhMuc))
+    } catch {
+      setLoi('Không đọc được ảnh. Lần đầu dùng cần có mạng để tải bộ đọc chữ.')
+    } finally {
+      setDangDoc('')
+    }
+  }
+
+  useEffect(() => {
+    if (!anhCho) return
+    onDaNhanAnh()
+    docAnh(anhCho)
+  }, [anhCho])
 
   function sua(i, moi) {
     setDs((cu) => cu.map((x, k) => (k === i ? { ...x, ...moi } : x)))
@@ -56,7 +91,8 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
   }
 
   const chon = ds.filter((x) => x.chon)
-  const thieu = chon.filter((x) => !x.danhMucId).length
+  const chuaDu = (x) => !x.danhMucId || !x.soTien || !x.ngay
+  const thieu = chon.filter(chuaDu).length
 
   function luu() {
     const moi = chon.map((x) => ({
@@ -91,20 +127,50 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm text-slate-500">{nhanNgay(x.ngay)}</span>
+              {x.anh ? (
+                <input
+                  type="date"
+                  value={x.ngay}
+                  onChange={(e) => sua(i, { ngay: e.target.value })}
+                  aria-label="Ngày"
+                  className={`min-h-[40px] min-w-0 rounded-lg border px-2 text-sm ${
+                    x.doanNgay ? 'border-amber-400 bg-amber-50' : 'border-slate-200'
+                  }`}
+                />
+              ) : (
+                <span className="text-sm text-slate-500">{nhanNgay(x.ngay)}</span>
+              )}
               <button
                 onClick={() => doiLoai(i)}
                 aria-label="Đổi giữa thu và chi"
                 className={`font-semibold tabular-nums ${x.loai === 'thu' ? 'text-green-600' : 'text-slate-900'}`}
               >
-                {x.loai === 'thu' ? '+' : '−'}
-                {formatTien(x.soTien)}
+                {x.anh ? (x.loai === 'thu' ? 'Thu' : 'Chi') : x.loai === 'thu' ? '+' : '−'}
+                {!x.anh && formatTien(x.soTien)}
               </button>
             </div>
+            {x.anh && (
+              <div className="my-2 flex gap-2">
+                <button onClick={() => setXemAnh(x.anh)} aria-label="Xem ảnh" className="shrink-0">
+                  <img src={x.anh} alt="" className="h-14 w-10 rounded-lg object-cover object-top" />
+                </button>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={maskTien(x.soTien)}
+                  onChange={(e) => sua(i, { soTien: parseTien(e.target.value) })}
+                  placeholder="Nhập số tiền"
+                  aria-label="Số tiền"
+                  className={`min-w-0 flex-1 rounded-xl border px-3 text-right !text-xl font-bold tabular-nums ${
+                    x.soTien ? 'border-slate-200' : 'border-amber-400 bg-amber-50'
+                  }`}
+                />
+              </div>
+            )}
             <div className="line-clamp-2 break-words text-sm">{x.noiDung || 'Không có nội dung'}</div>
             {x.trung && (
               <div className="text-xs font-medium text-amber-700">
-                {x.trung === 'saoke' ? 'Đã nhập từ sao kê trước' : 'Có vẻ đã ghi tay'}
+                {x.trung === 'saoke' ? 'Đã nhập trước đó' : 'Có vẻ đã ghi rồi'}
               </div>
             )}
           </div>
@@ -148,14 +214,36 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
 
   const danhSo = ds.map((x, i) => ({ x, i }))
   const phan = [
-    ['Cần chọn danh mục', danhSo.filter(({ x }) => !x.trung && !x.danhMucId)],
-    ['Đã phân loại', danhSo.filter(({ x }) => !x.trung && x.danhMucId)],
+    ['Cần bổ sung', danhSo.filter(({ x }) => !x.trung && chuaDu(x))],
+    ['Đã phân loại', danhSo.filter(({ x }) => !x.trung && !chuaDu(x))],
     ['Đã có trong sổ', danhSo.filter(({ x }) => x.trung)]
   ]
 
   return (
     <div className="space-y-3">
       <input ref={inputRef} type="file" accept=".xls,.xlsx,.csv" onChange={chonFile} className="hidden" />
+      <input
+        ref={anhRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={(e) => {
+          const files = [...e.target.files]
+          e.target.value = ''
+          if (files.length) docAnh(files)
+        }}
+        className="hidden"
+      />
+
+      {xemAnh && (
+        <button
+          onClick={() => setXemAnh(null)}
+          aria-label="Đóng ảnh"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+        >
+          <img src={xemAnh} alt="" className="max-h-full max-w-full rounded-xl" />
+        </button>
+      )}
 
       {ketQua && (
         <div className="rounded-3xl bg-white p-4">
@@ -180,12 +268,21 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
 
       {ds.length === 0 && (
         <>
-          <Nut bien={ketQua ? 'phu' : 'chinh'} disabled={dangDoc} onClick={() => inputRef.current?.click()}>
-            {dangDoc ? 'Đang đọc file...' : 'Chọn file sao kê'}
-          </Nut>
+          {dangDoc ? (
+            <div className="rounded-3xl bg-white px-4 py-8 text-center text-slate-600">{dangDoc}</div>
+          ) : (
+            <>
+              <Nut bien={ketQua ? 'phu' : 'chinh'} onClick={() => anhRef.current?.click()}>
+                Chọn ảnh chụp màn hình
+              </Nut>
+              <Nut bien="phu" onClick={() => inputRef.current?.click()}>
+                Chọn file sao kê
+              </Nut>
+            </>
+          )}
           {!ketQua && (
             <div className="px-1 text-sm text-slate-500">
-              File Excel hoặc CSV tải từ ngân hàng. File chỉ được đọc trên máy này, không gửi đi đâu.
+              Ảnh và file chỉ được đọc trên máy này, không gửi đi đâu.
             </div>
           )}
         </>
@@ -222,7 +319,7 @@ export default function NhapSaoKe({ giaoDich, danhMuc, onLuu, onHoanTac, onXemBa
               Hủy
             </button>
             <Nut disabled={!chon.length || thieu > 0} onClick={luu}>
-              {thieu > 0 ? `Còn ${thieu} khoản chưa chọn` : `Ghi ${chon.length} khoản`}
+              {thieu > 0 ? `Còn ${thieu} khoản cần bổ sung` : `Ghi ${chon.length} khoản`}
             </Nut>
           </div>
         </>
