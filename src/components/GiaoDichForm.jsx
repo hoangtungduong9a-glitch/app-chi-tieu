@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BanPhimSo, Nhan, Nut, O, ODongTien, Sheet, bamPhim } from './ui'
+import { BanPhimSo, ChonNhom, Nhan, Nut, O, ODongTien, Sheet, bamPhim } from './ui'
 import { homNay, parseTienTat, xepDanhMucTheoTanSuat } from '../lib/format'
 
 export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDich, onLuu, onXoa }) {
@@ -8,10 +8,14 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
   const [danhMucId, setDanhMucId] = useState('')
   const [ngay, setNgay] = useState(homNay())
   const [ghiChu, setGhiChu] = useState('')
+  const [nhom, setNhom] = useState(null)
   const [loi, setLoi] = useState('')
 
   const dsTheoLoai = xepDanhMucTheoTanSuat(danhMuc, tatCaGiaoDich, loai)
   const soTien = parseTienTat(bieuThuc)
+  const dmChon = danhMuc.find((d) => d.id === danhMucId)
+  const nhomDanhMuc = dmChon?.nhom || 'thietyeu'
+  const nhomHienTai = nhom || nhomDanhMuc
 
   useEffect(() => {
     if (!mo) return
@@ -22,12 +26,14 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
       setDanhMucId(giaoDich.danhMucId)
       setNgay(giaoDich.ngay)
       setGhiChu(giaoDich.ghiChu || '')
+      setNhom(giaoDich.nhom || null)
     } else {
       setLoai('chi')
       setBieuThuc('')
       setDanhMucId('')
       setNgay(homNay())
       setGhiChu('')
+      setNhom(null)
     }
   }, [mo, giaoDich])
 
@@ -41,7 +47,14 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
   function luu() {
     if (soTien <= 0) return setLoi('Chưa nhập số tiền.')
     if (!danhMucId) return setLoi('Chưa chọn danh mục.')
-    onLuu({ loai, soTien, danhMucId, ngay, ghiChu: ghiChu.trim() })
+    onLuu({
+      loai,
+      soTien,
+      danhMucId,
+      ngay,
+      ghiChu: ghiChu.trim(),
+      nhom: loai === 'chi' && nhomHienTai !== nhomDanhMuc ? nhomHienTai : undefined
+    })
     dong()
   }
 
@@ -92,6 +105,13 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
             ))}
           </div>
         </div>
+
+        {loai === 'chi' && danhMucId && (
+          <div>
+            <Nhan>Nhóm chi</Nhan>
+            <ChonNhom gia={nhomHienTai} onChon={setNhom} nhomDanhMuc={nhomDanhMuc} />
+          </div>
+        )}
 
         <div>
           <Nhan>Ngày</Nhan>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BanPhimSo, Nut, O, ODongTien, bamPhim } from './ui'
+import { BanPhimSo, ChonNhom, Nut, O, ODongTien, bamPhim } from './ui'
 import { homNay, nhanNgay, parseTienTat, xepDanhMucTheoTanSuat } from '../lib/format'
 
 // Màn hình nhập giao dịch, là màn hình mở đầu của app.
@@ -12,10 +12,14 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
   const [moLich, setMoLich] = useState(false)
   const [ghiChu, setGhiChu] = useState('')
   const [moGhiChu, setMoGhiChu] = useState(false)
+  const [nhom, setNhom] = useState(null)
   const [loi, setLoi] = useState('')
 
   const ds = xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai)
   const soTien = parseTienTat(bieuThuc)
+  const dmChon = danhMuc.find((d) => d.id === danhMucId)
+  const nhomDanhMuc = dmChon?.nhom || 'thietyeu'
+  const nhomHienTai = nhom || nhomDanhMuc
 
   // Đổi Chi/Thu thì bỏ chọn danh mục của loại cũ.
   useEffect(() => {
@@ -42,13 +46,21 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
     setMoLich(false)
     setGhiChu('')
     setMoGhiChu(false)
+    setNhom(null)
     setLoi('')
   }
 
   function luu() {
     if (soTien <= 0) return setLoi('Chưa nhập số tiền.')
     if (!danhMucId) return setLoi('Chưa chọn danh mục.')
-    onLuu({ loai, soTien, danhMucId, ngay, ghiChu: ghiChu.trim() })
+    onLuu({
+      loai,
+      soTien,
+      danhMucId,
+      ngay,
+      ghiChu: ghiChu.trim(),
+      ...(loai === 'chi' && nhomHienTai !== nhomDanhMuc ? { nhom: nhomHienTai } : {})
+    })
     datLai()
   }
 
@@ -77,7 +89,10 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
         {ds.map((d) => (
           <button
             key={d.id}
-            onClick={() => setDanhMucId(d.id)}
+            onClick={() => {
+              setDanhMucId(d.id)
+              setNhom(null)
+            }}
             className={`flex min-h-[46px] items-center gap-1.5 rounded-xl border px-2 text-left text-[13px] font-medium leading-tight ${
               danhMucId === d.id
                 ? 'border-slate-900 bg-slate-900 text-white'
@@ -89,6 +104,10 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
           </button>
         ))}
       </div>
+
+      {loai === 'chi' && danhMucId && (
+        <ChonNhom gia={nhomHienTai} onChon={setNhom} nhomDanhMuc={nhomDanhMuc} />
+      )}
 
       <BanPhimSo onPhim={(p) => setBieuThuc((b) => bamPhim(b, p))} />
 

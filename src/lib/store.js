@@ -4,14 +4,14 @@ const KEY = 'chi-tieu-v2'
 const KEY_CU = 'chi-tieu-v1'
 
 export const DANH_MUC_MAC_DINH = [
-  { id: 'c-anuong', ten: 'Ăn uống', loai: 'chi', mau: '#ef4444' },
-  { id: 'c-dilai', ten: 'Đi lại', loai: 'chi', mau: '#f97316' },
-  { id: 'c-nhao', ten: 'Nhà ở/Điện nước', loai: 'chi', mau: '#eab308' },
-  { id: 'c-suckhoe', ten: 'Sức khỏe', loai: 'chi', mau: '#22c55e' },
-  { id: 'c-hoctap', ten: 'Học tập', loai: 'chi', mau: '#06b6d4' },
-  { id: 'c-giaitri', ten: 'Giải trí', loai: 'chi', mau: '#8b5cf6' },
-  { id: 'c-hieuhi', ten: 'Hiếu hỉ', loai: 'chi', mau: '#ec4899' },
-  { id: 'c-khac', ten: 'Khác', loai: 'chi', mau: '#64748b' },
+  { id: 'c-anuong', ten: 'Ăn uống', loai: 'chi', mau: '#ef4444', nhom: 'thietyeu' },
+  { id: 'c-dilai', ten: 'Đi lại', loai: 'chi', mau: '#f97316', nhom: 'thietyeu' },
+  { id: 'c-nhao', ten: 'Nhà ở/Điện nước', loai: 'chi', mau: '#eab308', nhom: 'thietyeu' },
+  { id: 'c-suckhoe', ten: 'Sức khỏe', loai: 'chi', mau: '#22c55e', nhom: 'thietyeu' },
+  { id: 'c-hoctap', ten: 'Học tập', loai: 'chi', mau: '#06b6d4', nhom: 'thietyeu' },
+  { id: 'c-giaitri', ten: 'Giải trí', loai: 'chi', mau: '#8b5cf6', nhom: 'muon' },
+  { id: 'c-hieuhi', ten: 'Hiếu hỉ', loai: 'chi', mau: '#ec4899', nhom: 'thietyeu' },
+  { id: 'c-khac', ten: 'Khác', loai: 'chi', mau: '#64748b', nhom: 'muon' },
   { id: 't-luong', ten: 'Lương', loai: 'thu', mau: '#16a34a' },
   { id: 't-thuong', ten: 'Thưởng', loai: 'thu', mau: '#0ea5e9' },
   { id: 't-khac', ten: 'Khác', loai: 'thu', mau: '#64748b' }
@@ -27,6 +27,8 @@ const MAC_DINH = {
   danhMuc: DANH_MUC_MAC_DINH,
   // nganSach: { "2026-09": { "c-anuong": 3000000 } }
   nganSach: {},
+  // tranMuon: { "2026-12": 2000000 } — trần chi cho nhóm Muốn mỗi kỳ
+  tranMuon: {},
   // dinhKy: khoản lặp hằng tháng, sinh ra giao dịch khi đến ngày
   dinhKy: [],
   // vayMuon: sổ cho vay / đi vay, mỗi khoản có danh sách lần trả
@@ -43,9 +45,16 @@ function chuanHoa(data) {
   if (!data || typeof data !== 'object') return MAC_DINH
   return {
     giaoDich: Array.isArray(data.giaoDich) ? data.giaoDich : [],
-    danhMuc:
-      Array.isArray(data.danhMuc) && data.danhMuc.length ? data.danhMuc : DANH_MUC_MAC_DINH,
+    danhMuc: (Array.isArray(data.danhMuc) && data.danhMuc.length
+      ? data.danhMuc
+      : DANH_MUC_MAC_DINH
+    ).map((d) =>
+      d.loai === 'chi' && !d.nhom
+        ? { ...d, nhom: DANH_MUC_MAC_DINH.find((m) => m.id === d.id)?.nhom || 'thietyeu' }
+        : d
+    ),
     nganSach: data.nganSach && typeof data.nganSach === 'object' ? data.nganSach : {},
+    tranMuon: data.tranMuon && typeof data.tranMuon === 'object' ? data.tranMuon : {},
     dinhKy: Array.isArray(data.dinhKy) ? data.dinhKy : [],
     vayMuon: Array.isArray(data.vayMuon) ? data.vayMuon : [],
     caiDat: { ...MAC_DINH.caiDat, ...(data.caiDat || {}) }
@@ -238,6 +247,15 @@ export function useStore() {
     }))
   }, [])
 
+  const datTranMuon = useCallback((ky, soTien) => {
+    setData((d) => {
+      const t = { ...d.tranMuon }
+      if (soTien > 0) t[ky] = soTien
+      else delete t[ky]
+      return { ...d, tranMuon: t }
+    })
+  }, [])
+
   const datCaiDat = useCallback((moi) => {
     setData((d) => ({ ...d, caiDat: { ...d.caiDat, ...moi } }))
   }, [])
@@ -263,6 +281,7 @@ export function useStore() {
     xoaVayMuon,
     themLanTra,
     xoaLanTra,
+    datTranMuon,
     datCaiDat
   }
 }

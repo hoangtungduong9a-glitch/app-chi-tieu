@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from './lib/store'
-import { dichThang, formatTien, homNay, kyCuaNgay, kyHienTai, nhanKhoangKy, nhanThang } from './lib/format'
+import {
+  chiaNhom,
+  dichThang,
+  formatTien,
+  homNay,
+  kyCuaNgay,
+  kyHienTai,
+  nhanKhoangKy,
+  nhanThang
+} from './lib/format'
 import NhapNhanh from './components/NhapNhanh'
 import TongQuan from './components/TongQuan'
 import DanhSachGiaoDich from './components/DanhSachGiaoDich'
@@ -69,6 +78,8 @@ export default function App() {
   }, [gdThang])
 
   const nganSachThang = data.nganSach[thang] || {}
+  const tranMuon = data.tranMuon?.[thang] || 0
+  const chiaNhomKy = useMemo(() => chiaNhom(gdThang, danhMucMap), [gdThang, danhMucMap])
 
   const topChi = useMemo(() => {
     const max = Math.max(...Object.values(chiTheoDanhMuc), 0)
@@ -247,6 +258,12 @@ export default function App() {
             onChonGiaoDich={moSua}
             gdGanNhat={gdGanNhat}
             onLapLai={lapLai}
+            chiaNhomKy={chiaNhomKy}
+            tranMuon={tranMuon}
+            onXemTranMuon={() => {
+              setTab('khac')
+              setManKhac('ngansach')
+            }}
             tongThu={tongThu}
             tongChi={tongChi}
             topChi={topChi}
@@ -334,6 +351,9 @@ export default function App() {
                 daChiTheoDanhMuc={chiTheoDanhMuc}
                 onDat={store.datNganSach}
                 onChep={store.chepNganSach}
+                tranMuon={tranMuon}
+                daChiMuon={chiaNhomKy.muon}
+                onDatTranMuon={store.datTranMuon}
               />
             )}
 

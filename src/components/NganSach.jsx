@@ -9,9 +9,21 @@ function mauTheoTiLe(tiLe) {
   return { thanh: 'bg-green-600', chu: 'text-slate-500' }
 }
 
-export default function NganSach({ thang, danhMuc, nganSachThang, daChiTheoDanhMuc, onDat, onChep }) {
+export default function NganSach({
+  thang,
+  danhMuc,
+  nganSachThang,
+  daChiTheoDanhMuc,
+  onDat,
+  onChep,
+  tranMuon,
+  daChiMuon,
+  onDatTranMuon
+}) {
   const [dangSua, setDangSua] = useState(null)
   const [soTien, setSoTien] = useState(0)
+  const [moTran, setMoTran] = useState(false)
+  const [tienTran, setTienTran] = useState(0)
 
   const dsChi = danhMuc.filter((d) => d.loai === 'chi')
   const tongHanMuc = dsChi.reduce((s, d) => s + (nganSachThang[d.id] || 0), 0)
@@ -45,6 +57,59 @@ export default function NganSach({ thang, danhMuc, nganSachThang, daChiTheoDanhM
           Chép hạn mức từ kỳ trước
         </button>
       </div>
+
+      <button
+        onClick={() => {
+          setTienTran(tranMuon || 0)
+          setMoTran(true)
+        }}
+        className="block w-full rounded-3xl bg-white p-4 text-left active:bg-slate-50"
+      >
+        <div className="flex items-baseline justify-between">
+          <span className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+            <span className="h-3 w-3 rounded-full bg-amber-500" />
+            Trần chi nhóm Muốn
+          </span>
+          <span className="tabular-nums text-sm text-slate-500">
+            {tranMuon > 0 ? (
+              <>
+                <span
+                  className={`font-semibold ${
+                    daChiMuon >= tranMuon
+                      ? 'text-red-600'
+                      : daChiMuon / tranMuon >= 0.8
+                        ? 'text-amber-600'
+                        : 'text-slate-500'
+                  }`}
+                >
+                  {formatTien(daChiMuon)}
+                </span>
+                {' / '}
+                {formatTien(tranMuon)}
+              </>
+            ) : (
+              <span className="text-slate-400">Chưa đặt</span>
+            )}
+          </span>
+        </div>
+        {tranMuon > 0 && (
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className={`h-full rounded-full ${
+                daChiMuon >= tranMuon
+                  ? 'bg-red-500'
+                  : daChiMuon / tranMuon >= 0.8
+                    ? 'bg-amber-500'
+                    : 'bg-green-600'
+              }`}
+              style={{ width: `${Math.min((daChiMuon / tranMuon) * 100, 100)}%` }}
+            />
+          </div>
+        )}
+        <div className="mt-2 text-sm text-slate-500">
+          Giới hạn chung cho mọi khoản xếp nhóm Muốn trong kỳ.
+        </div>
+      </button>
 
       <div className="overflow-hidden rounded-3xl bg-white">
         {dsChi.map((d, i) => {
@@ -99,6 +164,24 @@ export default function NganSach({ thang, danhMuc, nganSachThang, daChiTheoDanhM
           )
         })}
       </div>
+
+      <Sheet mo={moTran} dong={() => setMoTran(false)} tieuDe="Trần chi nhóm Muốn">
+        <div className="space-y-4">
+          <div>
+            <Nhan>Trần chi {nhanThang(thang).toLowerCase()}</Nhan>
+            <ONhapTien value={tienTran} onChange={setTienTran} autoFocus />
+            <div className="mt-2 text-sm text-slate-500">Để 0 nếu không đặt trần.</div>
+          </div>
+          <Nut
+            onClick={() => {
+              onDatTranMuon(thang, tienTran)
+              setMoTran(false)
+            }}
+          >
+            Lưu
+          </Nut>
+        </div>
+      </Sheet>
 
       <Sheet mo={!!dangSua} dong={() => setDangSua(null)} tieuDe={`Hạn mức: ${dangSua?.ten || ''}`}>
         <div className="space-y-4">

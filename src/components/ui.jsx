@@ -157,3 +157,33 @@ export function bamPhim(bieuThuc, phim) {
   if (s.replace(/[^0-9]/g, '').length >= 12) return s
   return s + phim
 }
+
+// Chọn nhóm cho một khoản chi: Thiết yếu hay Muốn.
+export function ChonNhom({ gia, onChon, nhomDanhMuc }) {
+  const muc = [
+    { v: 'thietyeu', t: 'Thiết yếu', mau: 'bg-sky-600' },
+    { v: 'muon', t: 'Muốn', mau: 'bg-amber-500' }
+  ]
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-200/70 p-1">
+        {muc.map((x) => (
+          <button
+            key={x.v}
+            onClick={() => onChon(x.v)}
+            className={`min-h-[44px] rounded-xl text-[15px] font-semibold ${
+              gia === x.v ? `${x.mau} text-white` : 'text-slate-600'
+            }`}
+          >
+            {x.t}
+          </button>
+        ))}
+      </div>
+      {nhomDanhMuc && gia !== nhomDanhMuc && (
+        <div className="mt-1.5 px-1 text-xs text-slate-500">
+          Khoản này được xếp khác mặc định của danh mục, chỉ áp dụng cho giao dịch này.
+        </div>
+      )}
+    </div>
+  )
+}

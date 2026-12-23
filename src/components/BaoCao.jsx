@@ -1,5 +1,13 @@
 import { useMemo } from 'react'
-import { dichThang, formatGon, formatTien, kyCuaNgay, nhanKhoangKy, nhanThang } from '../lib/format'
+import {
+  chiaNhom,
+  dichThang,
+  formatGon,
+  formatTien,
+  kyCuaNgay,
+  nhanKhoangKy,
+  nhanThang
+} from '../lib/format'
 
 // Vẽ một cung của biểu đồ tròn.
 function cung(cx, cy, r, tuGoc, denGoc) {
@@ -19,6 +27,28 @@ function tongChiCuaKy(giaoDich, ky) {
 }
 
 export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongChi, tongThu }) {
+  const chia = chiaNhom(
+    giaoDich.filter((g) => kyCuaNgay(g.ngay) === ky),
+    danhMucMap
+  )
+
+  // Tỷ lệ Muốn trên tổng chi của sáu kỳ gần nhất.
+  const xuHuongMuon = useMemo(() => {
+    const ds = []
+    for (let i = 5; i >= 0; i--) {
+      const k = dichThang(ky, -i)
+      const c = chiaNhom(
+        giaoDich.filter((g) => kyCuaNgay(g.ngay) === k),
+        danhMucMap
+      )
+      ds.push({ ky: k, tiLe: c.tong > 0 ? (c.muon / c.tong) * 100 : null, ...c })
+    }
+    return ds
+  }, [ky, giaoDich, danhMucMap])
+
+  // Phân bổ theo thu nhập của kỳ, đối chiếu quy tắc 50/30/20.
+  const conLai = tongThu - tongChi
+  const pt = (v) => (tongThu > 0 ? Math.round((v / tongThu) * 100) : 0)
   const kyTruoc = dichThang(ky, -1)
 
   // Sáu kỳ gần nhất, cũ đến mới.
@@ -39,7 +69,8 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
         id,
         tong,
         ten: danhMucMap[id]?.ten || 'Không rõ',
-        mau: danhMucMap[id]?.mau || '#94a3b8'
+        mau: danhMucMap[id]?.mau || '#94a3b8',
+        nhom: danhMucMap[id]?.nhom || 'thietyeu'
       }))
       .sort((a, b) => b.tong - a.tong)
     let goc = 0
@@ -136,6 +167,118 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
           </>
         )}
       </div>
+
+      <div className="rounded-3xl bg-white p-4">
+        <div className="mb-3 text-sm font-semibold text-slate-600">Thiết yếu và Muốn</div>
+        {chia.tong === 0 ? (
+          <div className="py-4 text-center text-slate-500">Kỳ này chưa có khoản chi nào.</div>
+        ) : (
+          <>
+            <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="bg-sky-600"
+                style={{ width: `${(chia.thietYeu / chia.tong) * 100}%` }}
+              />
+              <div className="bg-amber-500" style={{ width: `${(chia.muon / chia.tong) * 100}%` }} />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-sky-50 px-3 py-2.5">
+                <div className="text-xs text-sky-700">Thiết yếu</div>
+                <div className="text-lg font-bold tabular-nums">{formatTien(chia.thietYeu)}</div>
+                <div className="text-xs text-slate-500">
+                  {Math.round((chia.thietYeu / chia.tong) * 100)}% khoản chi
+                  {tongThu > 0 ? ` · ${pt(chia.thietYeu)}% thu nhập` : ''}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-amber-50 px-3 py-2.5">
+                <div className="text-xs text-amber-700">Muốn</div>
+                <div className="text-lg font-bold tabular-nums">{formatTien(chia.muon)}</div>
+                <div className="text-xs text-slate-500">
+                  {Math.round((chia.muon / chia.tong) * 100)}% khoản chi
+                  {tongThu > 0 ? ` · ${pt(chia.muon)}% thu nhập` : ''}
+                </div>
+              </div>
+            </div>
+
+            {tongThu > 0 && (
+              <div className="mt-4 border-t border-slate-100 pt-3">
+                <div className="mb-2 text-sm font-semibold text-slate-600">
+                  Đối chiếu quy tắc 50/30/20
+                </div>
+                {[
+                  { ten: 'Thiết yếu', muc: 50, thuc: pt(chia.thietYeu), mau: 'bg-sky-600' },
+                  { ten: 'Muốn', muc: 30, thuc: pt(chia.muon), mau: 'bg-amber-500' },
+                  { ten: 'Còn lại để dành', muc: 20, thuc: pt(conLai), mau: 'bg-green-600' }
+                ].map((x) => (
+                  <div key={x.ten} className="mb-2">
+                    <div className="flex items-baseline justify-between text-sm">
+                      <span>{x.ten}</span>
+                      <span className="tabular-nums">
+                        <span
+                          className={`font-semibold ${
+                            x.ten === 'Còn lại để dành'
+                              ? x.thuc >= x.muc
+                                ? 'text-green-600'
+                                : 'text-amber-600'
+                              : x.thuc > x.muc
+                                ? 'text-red-600'
+                                : 'text-green-600'
+                          }`}
+                        >
+                          {x.thuc}%
+                        </span>
+                        <span className="text-slate-400"> / mốc {x.muc}%</span>
+                      </span>
+                    </div>
+                    <div className="relative mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full ${x.mau}`}
+                        style={{ width: `${Math.min(Math.max(x.thuc, 0), 100)}%` }}
+                      />
+                      <span
+                        className="absolute top-0 h-full w-0.5 bg-slate-900/40"
+                        style={{ left: `${x.muc}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+                <div className="mt-2 text-xs leading-relaxed text-slate-500">
+                  Đây là mốc tham khảo phổ biến, không phải chuẩn bắt buộc. Tính trên thu nhập ghi
+                  trong kỳ này.
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {xuHuongMuon.some((x) => x.tiLe !== null) && (
+        <div className="rounded-3xl bg-white p-4">
+          <div className="mb-3 text-sm font-semibold text-slate-600">
+            Tỷ lệ chi cho nhóm Muốn qua các kỳ
+          </div>
+          <div className="flex items-end justify-between gap-2">
+            {xuHuongMuon.map((x) => (
+              <div key={x.ky} className="flex flex-1 flex-col items-center justify-end gap-1">
+                <span className="text-[10px] font-semibold tabular-nums text-slate-500">
+                  {x.tiLe === null ? '' : `${Math.round(x.tiLe)}%`}
+                </span>
+                <div
+                  className={`w-full rounded-t-lg ${x.ky === ky ? 'bg-amber-500' : 'bg-amber-200'}`}
+                  style={{ height: `${Math.max(Math.round(((x.tiLe || 0) / 100) * 110), 3)}px` }}
+                />
+                <span
+                  className={`text-[11px] ${
+                    x.ky === ky ? 'font-bold text-slate-900' : 'text-slate-400'
+                  }`}
+                >
+                  T{Number(x.ky.slice(5, 7))}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="rounded-3xl bg-white p-4">
         <div className="mb-3 text-sm font-semibold text-slate-600">Chi sáu kỳ gần nhất</div>

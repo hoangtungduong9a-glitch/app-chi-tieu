@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Nhan, Nut, O, Sheet } from './ui'
+import { ChonNhom, Nhan, Nut, O, Sheet } from './ui'
 import { MAU_CHON } from '../lib/store'
 
 export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua, onXoa }) {
@@ -8,6 +8,7 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
   const [ten, setTen] = useState('')
   const [loai, setLoai] = useState('chi')
   const [mau, setMau] = useState(MAU_CHON[0])
+  const [nhom, setNhom] = useState('thietyeu')
   const [loi, setLoi] = useState('')
 
   useEffect(() => {
@@ -17,10 +18,12 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
       setTen(dangSua.ten)
       setLoai(dangSua.loai)
       setMau(dangSua.mau)
+      setNhom(dangSua.nhom || 'thietyeu')
     } else {
       setTen('')
       setLoai('chi')
       setMau(MAU_CHON[0])
+      setNhom('thietyeu')
     }
   }, [mo, dangSua])
 
@@ -31,8 +34,9 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
       (d) => d.loai === loai && d.ten.toLowerCase() === t.toLowerCase() && d.id !== dangSua?.id
     )
     if (trung) return setLoi('Danh mục này đã có.')
-    if (dangSua) onSua(dangSua.id, { ten: t, loai, mau })
-    else onThem({ ten: t, loai, mau })
+    const gt = { ten: t, loai, mau, ...(loai === 'chi' ? { nhom } : {}) }
+    if (dangSua) onSua(dangSua.id, gt)
+    else onThem(gt)
     setMo(false)
     setDangSua(null)
   }
@@ -55,10 +59,23 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
               }`}
             >
               <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: d.mau }} />
-              <span className="flex-1 truncate text-[15px] font-medium">{d.ten}</span>
-              <span className="text-sm text-slate-400">
-                {soGiaoDichTheoDanhMuc[d.id] || 0} giao dịch
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium">{d.ten}</span>
+                <span className="block text-sm text-slate-400">
+                  {soGiaoDichTheoDanhMuc[d.id] || 0} giao dịch
+                </span>
               </span>
+              {d.loai === 'chi' && (
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    (d.nhom || 'thietyeu') === 'muon'
+                      ? 'bg-amber-100 text-amber-700'
+                      : 'bg-sky-100 text-sky-700'
+                  }`}
+                >
+                  {(d.nhom || 'thietyeu') === 'muon' ? 'Muốn' : 'Thiết yếu'}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -112,6 +129,16 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
               ))}
             </div>
           </div>
+
+          {loai === 'chi' && (
+            <div>
+              <Nhan>Nhóm mặc định</Nhan>
+              <ChonNhom gia={nhom} onChon={setNhom} />
+              <div className="mt-1.5 px-1 text-sm text-slate-500">
+                Từng giao dịch vẫn đổi được khi nhập, không bị khoá theo danh mục.
+              </div>
+            </div>
+          )}
 
           <div>
             <Nhan>Màu</Nhan>

@@ -153,3 +153,25 @@ export function xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai, soGanNhat = 40) {
   for (const g of gan) diem[g.danhMucId] = (diem[g.danhMucId] || 0) + 1
   return danhMuc.filter((d) => d.loai === loai).sort((a, b) => (diem[b.id] || 0) - (diem[a.id] || 0))
 }
+
+// ===== Thiết yếu và Muốn =====
+// Nhóm của một khoản chi: lấy theo giao dịch nếu có ghi đè, nếu không thì theo danh mục.
+export function nhomCuaGiaoDich(gd, danhMucMap) {
+  if (gd.loai !== 'chi') return null
+  if (gd.nhom === 'thietyeu' || gd.nhom === 'muon') return gd.nhom
+  return danhMucMap[gd.danhMucId]?.nhom || 'thietyeu'
+}
+
+export const TEN_NHOM = { thietyeu: 'Thiết yếu', muon: 'Muốn' }
+
+// Chia tổng chi của một danh sách giao dịch thành hai nhóm.
+export function chiaNhom(giaoDich, danhMucMap) {
+  let thietYeu = 0
+  let muon = 0
+  for (const g of giaoDich) {
+    if (g.loai !== 'chi') continue
+    if (nhomCuaGiaoDich(g, danhMucMap) === 'muon') muon += g.soTien
+    else thietYeu += g.soTien
+  }
+  return { thietYeu, muon, tong: thietYeu + muon }
+}

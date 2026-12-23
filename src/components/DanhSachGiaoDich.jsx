@@ -1,4 +1,4 @@
-import { formatTien, nhanNgay } from '../lib/format'
+import { formatTien, nhanNgay, nhomCuaGiaoDich } from '../lib/format'
 
 export default function DanhSachGiaoDich({ giaoDich, danhMucMap, onChon }) {
   if (giaoDich.length === 0) {
@@ -49,8 +49,15 @@ export default function DanhSachGiaoDich({ giaoDich, danhMucMap, onChon }) {
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium">
-                        {dm?.ten || 'Không rõ'}
+                      <span className="flex items-center gap-1.5">
+                        <span className="truncate text-[15px] font-medium">
+                          {dm?.ten || 'Không rõ'}
+                        </span>
+                        {nhomCuaGiaoDich(g, danhMucMap) === 'muon' && (
+                          <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
+                            MUỐN
+                          </span>
+                        )}
                       </span>
                       {g.ghiChu && (
                         <span className="block truncate text-sm text-slate-500">{g.ghiChu}</span>
