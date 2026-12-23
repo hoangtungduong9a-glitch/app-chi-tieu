@@ -57,72 +57,70 @@ export default function TongQuan({
         </button>
       )}
 
-      {chiaNhomKy.tong > 0 && (
-        <div className="rounded-3xl bg-white p-4">
-          <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="bg-sky-600"
-              style={{ width: `${(chiaNhomKy.thietYeu / chiaNhomKy.tong) * 100}%` }}
-            />
-            <div
-              className="bg-amber-500"
-              style={{ width: `${(chiaNhomKy.muon / chiaNhomKy.tong) * 100}%` }}
-            />
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div>
-              <div className="flex items-center gap-1.5 text-sm text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
-                Thiết yếu
-              </div>
-              <div className="text-lg font-bold tabular-nums">
-                {formatTien(chiaNhomKy.thietYeu)}
-              </div>
-              <div className="text-sm text-slate-400">
-                {Math.round((chiaNhomKy.thietYeu / chiaNhomKy.tong) * 100)}%
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-sm text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                Muốn
-              </div>
-              <div className="text-lg font-bold tabular-nums">{formatTien(chiaNhomKy.muon)}</div>
-              <div className="text-sm text-slate-400">
-                {Math.round((chiaNhomKy.muon / chiaNhomKy.tong) * 100)}%
-              </div>
-            </div>
-          </div>
-
-          {tranMuon > 0 && (
-            <button onClick={onXemTranMuon} className="mt-3 block w-full text-left">
-              <div className="mb-1 flex items-baseline justify-between text-sm">
-                <span className="text-slate-500">Trần chi nhóm Muốn</span>
-                <span className="tabular-nums font-semibold">
-                  {formatTien(chiaNhomKy.muon)} / {formatTien(tranMuon)}
-                </span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className={`h-full rounded-full ${
-                    chiaNhomKy.muon >= tranMuon
-                      ? 'bg-red-500'
-                      : chiaNhomKy.muon / tranMuon >= 0.8
-                        ? 'bg-amber-500'
-                        : 'bg-green-600'
-                  }`}
-                  style={{ width: `${Math.min((chiaNhomKy.muon / tranMuon) * 100, 100)}%` }}
-                />
-              </div>
-              {chiaNhomKy.muon > tranMuon && (
-                <div className="mt-1 text-xs font-medium text-red-600">
-                  Vượt {formatTien(chiaNhomKy.muon - tranMuon)} đ
-                </div>
-              )}
-            </button>
-          )}
+      <div className="rounded-3xl bg-white p-4">
+        <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="bg-sky-600"
+            style={{ width: `${(chiaNhomKy.thietYeu / (chiaNhomKy.tong || 1)) * 100}%` }}
+          />
+          <div
+            className="bg-amber-500"
+            style={{ width: `${(chiaNhomKy.muon / (chiaNhomKy.tong || 1)) * 100}%` }}
+          />
         </div>
-      )}
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <div>
+            <div className="flex items-center gap-1.5 text-sm text-slate-500">
+              <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
+              Thiết yếu
+            </div>
+            <div className="text-lg font-bold tabular-nums">
+              {formatTien(chiaNhomKy.thietYeu)}
+            </div>
+            <div className="text-sm text-slate-400">
+              {Math.round((chiaNhomKy.thietYeu / (chiaNhomKy.tong || 1)) * 100)}%
+            </div>
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5 text-sm text-slate-500">
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+              Muốn
+            </div>
+            <div className="text-lg font-bold tabular-nums">{formatTien(chiaNhomKy.muon)}</div>
+            <div className="text-sm text-slate-400">
+              {Math.round((chiaNhomKy.muon / (chiaNhomKy.tong || 1)) * 100)}%
+            </div>
+          </div>
+        </div>
+
+        {tranMuon > 0 && (
+          <button onClick={onXemTranMuon} className="mt-3 block w-full text-left">
+            <div className="mb-1 flex items-baseline justify-between text-sm">
+              <span className="text-slate-500">Trần chi nhóm Muốn</span>
+              <span className="tabular-nums font-semibold">
+                {formatTien(chiaNhomKy.muon)} / {formatTien(tranMuon)}
+              </span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className={`h-full rounded-full ${
+                  chiaNhomKy.muon >= tranMuon
+                    ? 'bg-red-500'
+                    : chiaNhomKy.muon / tranMuon >= 0.8
+                      ? 'bg-amber-500'
+                      : 'bg-green-600'
+                }`}
+                style={{ width: `${Math.min((chiaNhomKy.muon / tranMuon) * 100, 100)}%` }}
+              />
+            </div>
+            {chiaNhomKy.muon > tranMuon && (
+              <div className="mt-1 text-xs font-medium text-red-600">
+                Vượt {formatTien(chiaNhomKy.muon - tranMuon)} đ
+              </div>
+            )}
+          </button>
+        )}
+      </div>
 
       {gdGanNhat && (
         <button

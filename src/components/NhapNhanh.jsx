@@ -18,7 +18,8 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
   const ds = xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai)
   const soTien = parseTienTat(bieuThuc)
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
-  const nhomDanhMuc = dmChon?.nhom || 'thietyeu'
+  // Chưa chọn danh mục thì chưa có nhóm mặc định, hai nút hiện sẵn nhưng để trống.
+  const nhomDanhMuc = dmChon ? dmChon.nhom || 'thietyeu' : null
   const nhomHienTai = nhom || nhomDanhMuc
 
   // Đổi Chi/Thu thì bỏ chọn danh mục của loại cũ.
@@ -89,10 +90,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
         {ds.map((d) => (
           <button
             key={d.id}
-            onClick={() => {
-              setDanhMucId(d.id)
-              setNhom(null)
-            }}
+            onClick={() => setDanhMucId(d.id)}
             className={`flex min-h-[46px] items-center gap-1.5 rounded-xl border px-2 text-left text-[13px] font-medium leading-tight ${
               danhMucId === d.id
                 ? 'border-slate-900 bg-slate-900 text-white'
@@ -105,7 +103,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
         ))}
       </div>
 
-      {loai === 'chi' && danhMucId && (
+      {loai === 'chi' && (
         <ChonNhom gia={nhomHienTai} onChon={setNhom} nhomDanhMuc={nhomDanhMuc} />
       )}
 
