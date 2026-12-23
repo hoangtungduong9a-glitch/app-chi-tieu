@@ -370,7 +370,14 @@ export default function App() {
       </main>
 
       {thongBao && (
-        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2">
+        <div
+          className={`fixed left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 ${
+            // Ở tab Nhập phải đưa lên trên, nếu không sẽ che nút Lưu.
+            tab === 'nhap'
+              ? 'top-[calc(env(safe-area-inset-top)+0.25rem)]'
+              : 'bottom-[calc(env(safe-area-inset-bottom)+4.75rem)]'
+          }`}
+        >
           <div className="flex items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-lg">
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{thongBao.chu}</span>
             <button

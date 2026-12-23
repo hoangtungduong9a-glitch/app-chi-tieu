@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BanPhimSo, ChonNhom, Nhan, Nut, O, ODongTien, Sheet, bamPhim } from './ui'
-import { homNay, parseTienTat, xepDanhMucTheoTanSuat } from '../lib/format'
+import { homNay, parseTien, xepDanhMucTheoTanSuat } from '../lib/format'
 
 export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDich, onLuu, onXoa }) {
   const [loai, setLoai] = useState('chi')
@@ -12,7 +12,7 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
   const [loi, setLoi] = useState('')
 
   const dsTheoLoai = xepDanhMucTheoTanSuat(danhMuc, tatCaGiaoDich, loai)
-  const soTien = parseTienTat(bieuThuc)
+  const soTien = parseTien(bieuThuc)
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
   const nhomDanhMuc = dmChon?.nhom || 'thietyeu'
   const nhomHienTai = nhom || nhomDanhMuc

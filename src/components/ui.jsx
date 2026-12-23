@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { formatTien, hienBieuThuc, maskTien, parseTien, parseTienTat } from '../lib/format'
+import { maskTien, parseTien } from '../lib/format'
 
 // Tấm trượt từ dưới lên, dễ thao tác bằng ngón cái.
 export function Sheet({ mo, dong, tieuDe, children }) {
@@ -86,8 +86,6 @@ export function Nut({ children, bien = 'chinh', className = '', ...rest }) {
 
 // Ô hiển thị số tiền đang gõ, dùng chung với BanPhimSo bên dưới.
 export function ODongTien({ bieuThuc }) {
-  const so = parseTienTat(bieuThuc)
-  const coGoTat = /[ktr]/i.test(bieuThuc || '')
   return (
     <div className="relative rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
       <div className="flex items-baseline justify-end gap-2">
@@ -96,42 +94,38 @@ export function ODongTien({ bieuThuc }) {
             bieuThuc ? 'text-slate-900' : 'text-slate-300'
           }`}
         >
-          {hienBieuThuc(bieuThuc) || '0'}
+          {maskTien(bieuThuc) || '0'}
         </span>
         <span className="text-xl font-semibold text-slate-400">đ</span>
       </div>
-      {coGoTat && so > 0 && (
-        <div className="mt-1 text-right text-sm font-medium text-slate-500">
-          = {formatTien(so)} đ
-        </div>
-      )}
     </div>
   )
 }
 
-const PHIM = ['1', '2', '3', 'xoa', '4', '5', '6', 'k', '7', '8', '9', 'tr', 'c', '0', '000', '']
+// Cột phải là hai phím xóa cao gấp đôi, số 0 rộng gấp đôi cho dễ chạm.
+const PHIM = [
+  { p: '1' }, { p: '2' }, { p: '3' }, { p: 'xoa', nhan: '⌫', mo: 'Xóa một ký tự', o: 'row-span-2' },
+  { p: '4' }, { p: '5' }, { p: '6' },
+  { p: '7' }, { p: '8' }, { p: '9' }, { p: 'c', nhan: 'C', mo: 'Xóa hết', o: 'row-span-2' },
+  { p: '0', o: 'col-span-2' }, { p: '000' }
+]
 
-// Bàn phím số riêng của app: luôn hiện sẵn, có phím gõ tắt k và tr.
+// Bàn phím số riêng của app, luôn hiện sẵn.
 export function BanPhimSo({ onPhim }) {
   return (
     <div className="grid grid-cols-4 gap-2">
-      {PHIM.map((p, i) => {
-        if (p === '') return <div key={`trong-${i}`} />
-        const nhan = p === 'xoa' ? '⌫' : p === 'c' ? 'C' : p
-        const phu = p === 'xoa' || p === 'c' || p === 'k' || p === 'tr'
-        return (
-          <button
-            key={p}
-            onClick={() => onPhim(p)}
-            className={`min-h-[48px] rounded-xl text-xl font-semibold active:bg-slate-300 ${
-              phu ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-900'
-            }`}
-            aria-label={p === 'xoa' ? 'Xóa một ký tự' : p === 'c' ? 'Xóa hết' : nhan}
-          >
-            {nhan}
-          </button>
-        )
-      })}
+      {PHIM.map(({ p, nhan, mo, o = '' }) => (
+        <button
+          key={p}
+          onClick={() => onPhim(p)}
+          className={`min-h-[48px] rounded-xl text-xl font-semibold active:bg-slate-300 ${o} ${
+            nhan ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-900'
+          }`}
+          aria-label={mo || p}
+        >
+          {nhan || p}
+        </button>
+      ))}
     </div>
   )
 }
@@ -140,12 +134,8 @@ export function BanPhimSo({ onPhim }) {
 export function bamPhim(bieuThuc, phim) {
   const s = String(bieuThuc || '')
   if (phim === 'c') return ''
-  if (phim === 'xoa') return s.endsWith('tr') ? s.slice(0, -2) : s.slice(0, -1)
-  if (phim === 'k' || phim === 'tr') {
-    if (!s || /[ktr]/i.test(s)) return s
-    return s + phim
-  }
-  if (s.replace(/[^0-9]/g, '').length >= 12) return s
+  if (phim === 'xoa') return s.slice(0, -1)
+  if (s.length >= 12) return s
   return s + phim
 }
 

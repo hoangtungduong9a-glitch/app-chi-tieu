@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BanPhimSo, ChonNhom, Nut, O, ODongTien, bamPhim } from './ui'
-import { homNay, nhanNgay, parseTienTat, xepDanhMucTheoTanSuat } from '../lib/format'
+import { homNay, nhanNgay, parseTien, xepDanhMucTheoTanSuat } from '../lib/format'
 
 // Màn hình nhập giao dịch, là màn hình mở đầu của app.
 // Luồng tối thiểu: gõ số tiền -> chạm danh mục -> chạm Lưu.
@@ -16,7 +16,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
   const [loi, setLoi] = useState('')
 
   const ds = xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai)
-  const soTien = parseTienTat(bieuThuc)
+  const soTien = parseTien(bieuThuc)
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
   // Chưa chọn danh mục thì chưa có nhóm mặc định, hai nút hiện sẵn nhưng để trống.
   const nhomDanhMuc = dmChon ? dmChon.nhom || 'thietyeu' : null
@@ -32,8 +32,6 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
     function onKey(e) {
       if (e.target.tagName === 'INPUT') return
       if (e.key >= '0' && e.key <= '9') setBieuThuc((b) => bamPhim(b, e.key))
-      else if (e.key === 'k') setBieuThuc((b) => bamPhim(b, 'k'))
-      else if (e.key === 't' || e.key === 'r') setBieuThuc((b) => bamPhim(b, 'tr'))
       else if (e.key === 'Backspace') setBieuThuc((b) => bamPhim(b, 'xoa'))
     }
     window.addEventListener('keydown', onKey)

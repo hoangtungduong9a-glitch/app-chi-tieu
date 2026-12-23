@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BanPhimSo, Nhan, Nut, O, ODongTien, Sheet, bamPhim } from './ui'
-import { formatTien, homNay, nhanNgay, parseTienTat } from '../lib/format'
+import { formatTien, homNay, nhanNgay, parseTien } from '../lib/format'
 import { tinhKhoanVay, tongVayMuon } from '../lib/nghiepvu'
 
 export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, onXoaLanTra }) {
@@ -17,7 +17,7 @@ export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, o
   const [btTra, setBtTra] = useState('')
   const [ngayTra, setNgayTra] = useState(homNay())
 
-  const soTien = parseTienTat(bieuThuc)
+  const soTien = parseTien(bieuThuc)
   const dangXem = vayMuon.find((x) => x.id === xemId) || null
   const { phaiThu, phaiTra } = tongVayMuon(vayMuon)
 
@@ -57,7 +57,7 @@ export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, o
   }
 
   function ghiLanTra() {
-    const st = parseTienTat(btTra)
+    const st = parseTien(btTra)
     if (st <= 0) return
     onThemLanTra(dangXem.id, { soTien: st, ngay: ngayTra })
     setBtTra('')

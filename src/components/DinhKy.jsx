@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { BanPhimSo, Nhan, Nut, O, ODongTien, Sheet, bamPhim } from './ui'
-import { formatTien, homNay, nhanNgay, parseTienTat, xepDanhMucTheoTanSuat } from '../lib/format'
+import { formatTien, homNay, nhanNgay, parseTien, xepDanhMucTheoTanSuat } from '../lib/format'
 import { cacKyDenHan } from '../lib/nghiepvu'
 
 export default function DinhKy({ danhMuc, giaoDich, dinhKy, danhMucMap, onThem, onSua, onXoa, onGhi, onBoQua }) {
@@ -15,7 +15,7 @@ export default function DinhKy({ danhMuc, giaoDich, dinhKy, danhMucMap, onThem, 
   const [loi, setLoi] = useState('')
 
   const ds = xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai)
-  const soTien = parseTienTat(bieuThuc)
+  const soTien = parseTien(bieuThuc)
 
   useEffect(() => {
     if (!mo) return
