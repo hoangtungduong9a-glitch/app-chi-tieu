@@ -15,7 +15,7 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
   const soTien = parseTien(bieuThuc)
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
   const nhomDanhMuc = dmChon?.nhom || 'thietyeu'
-  const nhomHienTai = nhomDanhMuc === 'tietkiem' ? nhomDanhMuc : nhom || nhomDanhMuc
+  const nhomHienTai = nhom || nhomDanhMuc
 
   useEffect(() => {
     if (!mo) return

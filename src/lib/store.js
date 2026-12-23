@@ -8,11 +8,11 @@ export const DANH_MUC_MAC_DINH = [
   { id: 'c-dilai', ten: 'Đi lại', loai: 'chi', mau: '#f97316', nhom: 'thietyeu' },
   { id: 'c-muasam', ten: 'Mua sắm', loai: 'chi', mau: '#8b5cf6', nhom: 'muon' },
   { id: 'c-anvat', ten: 'Ăn vặt', loai: 'chi', mau: '#eab308', nhom: 'muon' },
-  { id: 'c-ai', ten: 'AI', loai: 'chi', mau: '#0ea5e9', nhom: 'muon' },
+  { id: 'c-ai', ten: 'AI', loai: 'chi', mau: '#0ea5e9', nhom: 'thietyeu' },
   { id: 'c-dienthoai', ten: 'Tiền điện thoại', loai: 'chi', mau: '#06b6d4', nhom: 'thietyeu' },
   { id: 'c-hieuhi', ten: 'Hiếu hỉ', loai: 'chi', mau: '#ec4899', nhom: 'thietyeu' },
   { id: 'c-thuoc', ten: 'Thuốc', loai: 'chi', mau: '#22c55e', nhom: 'thietyeu' },
-  { id: 'c-tietkiem', ten: 'Tiết kiệm', loai: 'chi', mau: '#16a34a', nhom: 'tietkiem' },
+  { id: 'c-tietkiem', ten: 'Tiết kiệm', loai: 'chi', mau: '#16a34a', nhom: 'thietyeu' },
   { id: 'c-khac', ten: 'Khác', loai: 'chi', mau: '#64748b', nhom: 'muon' },
   { id: 't-luong', ten: 'Lương', loai: 'thu', mau: '#16a34a' },
   { id: 't-thuong', ten: 'Thưởng', loai: 'thu', mau: '#0ea5e9' },
@@ -36,7 +36,7 @@ const MAC_DINH = {
   // vayMuon: sổ cho vay / đi vay, mỗi khoản có danh sách lần trả
   vayMuon: [],
   // boDanhMuc: phiên bản bộ danh mục, để chỉ chuyển đổi một lần
-  caiDat: { boDanhMuc: 2, driveClientId: '', xuatLanCuoi: null, dongBoLanCuoi: null }
+  caiDat: { boDanhMuc: 3, driveClientId: '', xuatLanCuoi: null, dongBoLanCuoi: null }
 }
 
 export function taoId() {
@@ -71,8 +71,18 @@ function doiBoDanhMuc(data) {
 // Chuẩn hoá dữ liệu đọc vào, đồng thời nâng cấp các bản cũ.
 export function chuanHoa(data) {
   if (!data || typeof data !== 'object') return MAC_DINH
-  const kq = docTruong(data)
-  return (data.caiDat?.boDanhMuc || 1) < 2 ? doiBoDanhMuc(kq) : kq
+  const ban = data.caiDat?.boDanhMuc || 1
+  let kq = docTruong(data)
+  if (ban < 2) kq = doiBoDanhMuc(kq)
+  if (ban < 3) {
+    // AI và Tiết kiệm chuyển sang nhóm Thiết yếu, nhóm Để dành không còn dùng.
+    kq.danhMuc = kq.danhMuc.map((d) =>
+      d.nhom === 'tietkiem' || (d.loai === 'chi' && /^(ai|tiết kiệm)$/i.test(d.ten.trim()))
+        ? { ...d, nhom: 'thietyeu' }
+        : d
+    )
+  }
+  return kq
 }
 
 function docTruong(data) {
@@ -90,7 +100,7 @@ function docTruong(data) {
     tranMuon: data.tranMuon && typeof data.tranMuon === 'object' ? data.tranMuon : {},
     dinhKy: Array.isArray(data.dinhKy) ? data.dinhKy : [],
     vayMuon: Array.isArray(data.vayMuon) ? data.vayMuon : [],
-    caiDat: { ...MAC_DINH.caiDat, ...(data.caiDat || {}), boDanhMuc: 2 }
+    caiDat: { ...MAC_DINH.caiDat, ...(data.caiDat || {}), boDanhMuc: 3 }
   }
 }
 
@@ -157,6 +167,18 @@ export function useStore() {
       ...d,
       danhMuc: d.danhMuc.map((x) => (x.id === id ? { ...x, ...dm } : x))
     }))
+  }, [])
+
+  // Xếp lại các danh mục theo thứ tự ids, những mục khác giữ nguyên chỗ.
+  const sapXepDanhMuc = useCallback((ids) => {
+    setData((d) => {
+      const map = Object.fromEntries(d.danhMuc.map((x) => [x.id, x]))
+      let i = 0
+      return {
+        ...d,
+        danhMuc: d.danhMuc.map((x) => (ids.includes(x.id) ? { ...map[ids[i++]], tuXep: true } : x))
+      }
+    })
   }, [])
 
   // Xóa danh mục: chuyển các giao dịch cũ về danh mục "Khác" cùng loại.
@@ -314,6 +336,7 @@ export function useStore() {
     xoaGiaoDich,
     themDanhMuc,
     suaDanhMuc,
+    sapXepDanhMuc,
     xoaDanhMuc,
     datNganSach,
     chepNganSach,

@@ -70,10 +70,7 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
               {d.loai === 'chi' && (
                 <span
                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    {
-                      muon: 'bg-amber-100 text-amber-700',
-                      tietkiem: 'bg-green-100 text-green-700'
-                    }[d.nhom] || 'bg-sky-100 text-sky-700'
+                    d.nhom === 'muon' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700'
                   }`}
                 >
                   {TEN_NHOM[d.nhom] || TEN_NHOM.thietyeu}
@@ -137,7 +134,7 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
           {loai === 'chi' && (
             <div>
               <Nhan>Nhóm mặc định</Nhan>
-              <ChonNhom gia={nhom} onChon={setNhom} coDeDanh />
+              <ChonNhom gia={nhom} onChon={setNhom} />
             </div>
           )}
 

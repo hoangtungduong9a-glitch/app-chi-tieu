@@ -255,7 +255,13 @@ export default function App() {
 
       <main className="px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
         {tab === 'nhap' && (
-          <NhapNhanh danhMuc={data.danhMuc} giaoDich={data.giaoDich} onLuu={luuGiaoDich} onAnh={nhanAnh} />
+          <NhapNhanh
+            danhMuc={data.danhMuc}
+            giaoDich={data.giaoDich}
+            onLuu={luuGiaoDich}
+            onAnh={nhanAnh}
+            onSapXep={store.sapXepDanhMuc}
+          />
         )}
 
         {tab === 'nha' && (

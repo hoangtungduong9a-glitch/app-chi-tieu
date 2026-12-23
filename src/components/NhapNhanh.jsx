@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import LuoiDanhMuc from './LuoiDanhMuc'
 import { BanPhimSo, ChonNhom, Nut, O, ODongTien, bamPhim } from './ui'
 import { homNay, nhanNgay, parseTien, xepDanhMucTheoTanSuat } from '../lib/format'
 
 // Màn hình nhập giao dịch, là màn hình mở đầu của app.
 // Luồng tối thiểu: gõ số tiền -> chạm danh mục -> chạm Lưu.
-export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh }) {
+export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh, onSapXep }) {
   const [loai, setLoai] = useState('chi')
   const [bieuThuc, setBieuThuc] = useState('')
   const [danhMucId, setDanhMucId] = useState('')
@@ -20,7 +21,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh }) {
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
   // Chưa chọn danh mục thì chưa có nhóm mặc định, hai nút hiện sẵn nhưng để trống.
   const nhomDanhMuc = dmChon ? dmChon.nhom || 'thietyeu' : null
-  const nhomHienTai = nhomDanhMuc === 'tietkiem' ? nhomDanhMuc : nhom || nhomDanhMuc
+  const nhomHienTai = nhom || nhomDanhMuc
 
   // Đổi Chi/Thu thì bỏ chọn danh mục của loại cũ.
   useEffect(() => {
@@ -84,21 +85,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh }) {
 
       <ODongTien bieuThuc={bieuThuc} />
 
-      <div className="grid grid-cols-4 gap-2">
-        {ds.map((d) => (
-          <button
-            key={d.id}
-            onClick={() => setDanhMucId(d.id)}
-            className={`flex min-h-[46px] items-center justify-center rounded-xl border px-1 text-center text-[13px] font-medium leading-tight ${
-              danhMucId === d.id
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            <span className="line-clamp-2">{d.ten}</span>
-          </button>
-        ))}
-      </div>
+      <LuoiDanhMuc ds={ds} chonId={danhMucId} onChon={setDanhMucId} onSapXep={onSapXep} />
 
       {loai === 'chi' && (
         <ChonNhom gia={nhomHienTai} onChon={setNhom} nhomDanhMuc={nhomDanhMuc} />
