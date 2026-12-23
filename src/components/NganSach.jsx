@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Nhan, Nut, ONhapTien, Sheet } from './ui'
-import { dichThang, formatTien, nhanKhoangKy, nhanThang } from '../lib/format'
+import { dichThang, formatTien, nhanThang } from '../lib/format'
 
 // Ngưỡng đổi màu thanh tiến độ.
 function mauTheoTiLe(tiLe) {
@@ -26,8 +26,6 @@ export default function NganSach({
   const [tienTran, setTienTran] = useState(0)
 
   const dsChi = danhMuc.filter((d) => d.loai === 'chi')
-  const tongHanMuc = dsChi.reduce((s, d) => s + (nganSachThang[d.id] || 0), 0)
-  const tongDaChi = dsChi.reduce((s, d) => s + (daChiTheoDanhMuc[d.id] || 0), 0)
 
   function moSua(dm) {
     setDangSua(dm)
@@ -36,28 +34,6 @@ export default function NganSach({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-3xl bg-white p-4">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-slate-600">
-            Hạn mức {nhanThang(thang).toLowerCase()} ({nhanKhoangKy(thang)})
-          </span>
-          <span className="tabular-nums text-sm text-slate-500">
-            {formatTien(tongDaChi)} / {formatTien(tongHanMuc)}
-          </span>
-        </div>
-        <button
-          onClick={() => {
-            const nguon = dichThang(thang, -1)
-            if (confirm(`Chép hạn mức từ ${nhanThang(nguon).toLowerCase()} sang kỳ này? Hạn mức hiện tại sẽ bị thay thế.`)) {
-              onChep(nguon, thang)
-            }
-          }}
-          className="mt-3 w-full rounded-2xl bg-slate-100 py-3 text-sm font-semibold text-slate-700 active:bg-slate-200"
-        >
-          Chép hạn mức từ kỳ trước
-        </button>
-      </div>
-
       <button
         onClick={() => {
           setTienTran(tranMuon || 0)
@@ -106,9 +82,6 @@ export default function NganSach({
             />
           </div>
         )}
-        <div className="mt-2 text-sm text-slate-500">
-          Giới hạn chung cho mọi khoản xếp nhóm Muốn trong kỳ.
-        </div>
       </button>
 
       <div className="overflow-hidden rounded-3xl bg-white">
@@ -164,6 +137,18 @@ export default function NganSach({
           )
         })}
       </div>
+
+      <button
+        onClick={() => {
+          const nguon = dichThang(thang, -1)
+          if (confirm(`Chép hạn mức từ ${nhanThang(nguon).toLowerCase()} sang kỳ này? Hạn mức hiện tại sẽ bị thay thế.`)) {
+            onChep(nguon, thang)
+          }
+        }}
+        className="w-full rounded-2xl bg-white py-3 text-sm font-semibold text-slate-700 active:bg-slate-200"
+      >
+        Chép hạn mức từ kỳ trước
+      </button>
 
       <Sheet mo={moTran} dong={() => setMoTran(false)} tieuDe="Trần chi nhóm Muốn">
         <div className="space-y-4">

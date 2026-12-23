@@ -65,10 +65,6 @@ export default function Lich({ ky, tongTheoNgay, giaoDich, danhMucMap, onChonGia
           )
         })}
       </div>
-      <div className="mt-2 px-1 text-xs text-slate-400">
-        Bấm vào một ngày để xem chi tiết. Số trong ô là thu trừ chi của ngày đó.
-      </div>
-
       <Sheet
         mo={!!ngayChon}
         dong={() => setNgayChon(null)}
@@ -129,9 +125,6 @@ export default function Lich({ ky, tongTheoNgay, giaoDich, danhMucMap, onChonGia
             </div>
           )}
 
-          {gdNgay.length > 0 && (
-            <div className="px-1 text-sm text-slate-500">Bấm vào một giao dịch để sửa hoặc xóa.</div>
-          )}
         </div>
       </Sheet>
     </div>

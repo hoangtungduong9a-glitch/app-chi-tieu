@@ -20,7 +20,7 @@ import DinhKy from './components/DinhKy'
 import VayMuon from './components/VayMuon'
 import BaoCao from './components/BaoCao'
 import SaoLuu from './components/SaoLuu'
-import { anhHuongTienMat, cacKyDenHan, tongVayMuon } from './lib/nghiepvu'
+import { anhHuongTienMat, cacKyDenHan } from './lib/nghiepvu'
 import { dayLenDrive } from './lib/drive'
 
 const TAB = [
@@ -32,11 +32,11 @@ const TAB = [
 ]
 
 const MUC_KHAC = [
-  { id: 'ngansach', ten: 'Hạn mức theo danh mục', mo: 'Đặt trần chi cho từng danh mục mỗi kỳ' },
-  { id: 'dinhky', ten: 'Giao dịch định kỳ', mo: 'Tiền nhà, điện nước, học phí hằng tháng' },
-  { id: 'vaymuon', ten: 'Sổ vay mượn', mo: 'Cho vay, đi vay, theo dõi đã trả bao nhiêu' },
-  { id: 'danhmuc', ten: 'Danh mục', mo: 'Thêm, sửa, xóa danh mục thu chi' },
-  { id: 'saoluu', ten: 'Sao lưu và đồng bộ', mo: 'Google Drive, xuất nhập file JSON' }
+  { id: 'ngansach', ten: 'Hạn mức theo danh mục' },
+  { id: 'dinhky', ten: 'Giao dịch định kỳ' },
+  { id: 'vaymuon', ten: 'Sổ vay mượn' },
+  { id: 'danhmuc', ten: 'Danh mục' },
+  { id: 'saoluu', ten: 'Sao lưu và đồng bộ' }
 ]
 
 export default function App() {
@@ -81,20 +81,6 @@ export default function App() {
   const tranMuon = data.tranMuon?.[thang] || 0
   const chiaNhomKy = useMemo(() => chiaNhom(gdThang, danhMucMap), [gdThang, danhMucMap])
 
-  const topChi = useMemo(() => {
-    const max = Math.max(...Object.values(chiTheoDanhMuc), 0)
-    return Object.entries(chiTheoDanhMuc)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([id, tong]) => ({
-        id,
-        tong,
-        ten: danhMucMap[id]?.ten || 'Không rõ',
-        mau: danhMucMap[id]?.mau || '#94a3b8',
-        phanTram: max ? (tong / max) * 100 : 0
-      }))
-  }, [chiTheoDanhMuc, danhMucMap])
-
   // Danh mục đã dùng từ 80% hạn mức trở lên.
   const canhBao = useMemo(
     () =>
@@ -104,7 +90,6 @@ export default function App() {
     [nganSachThang, chiTheoDanhMuc, danhMucMap]
   )
 
-  // Tổng tiền luỹ kế của toàn bộ dữ liệu, không giới hạn theo kỳ.
   // Tổng tiền luỹ kế: toàn bộ giao dịch, cộng ảnh hưởng của sổ vay mượn.
   const tongTichLuy = useMemo(
     () =>
@@ -112,8 +97,6 @@ export default function App() {
       anhHuongTienMat(data.vayMuon),
     [data.giaoDich, data.vayMuon]
   )
-
-  const { phaiThu, phaiTra } = useMemo(() => tongVayMuon(data.vayMuon), [data.vayMuon])
 
   // Số kỳ định kỳ đã đến hạn mà chưa ghi, dùng để chấm dấu nhắc.
   const soDinhKyDenHan = useMemo(
@@ -132,10 +115,11 @@ export default function App() {
     }
   }, [data.dinhKy, store])
 
-  // Đã cấu hình Drive thì tự đẩy bản mới lên sau mỗi thay đổi, gom lại để khỏi gọi liên tục.
+  // Tự đẩy lên Drive sau mỗi thay đổi, gom lại để khỏi gọi liên tục.
+  // Chỉ chạy khi máy này đã đồng bộ thủ công một lần, tránh máy mới còn trống đè mất bản sao lưu.
   const lanDau = useRef(true)
   useEffect(() => {
-    if (!data.caiDat?.driveClientId) return
+    if (!data.caiDat?.driveClientId || !data.caiDat?.dongBoLanCuoi) return
     if (lanDau.current) {
       lanDau.current = false
       return
@@ -188,7 +172,8 @@ export default function App() {
       soTien: gdGanNhat.soTien,
       danhMucId: gdGanNhat.danhMucId,
       ngay: homNay(),
-      ghiChu: gdGanNhat.ghiChu || ''
+      ghiChu: gdGanNhat.ghiChu || '',
+      ...(gdGanNhat.nhom ? { nhom: gdGanNhat.nhom } : {})
     }
     const id = store.themGiaoDich(gd)
     const t = kyCuaNgay(gd.ngay)
@@ -212,9 +197,13 @@ export default function App() {
     }
   }
 
+  // Thanh chọn kỳ chỉ cần ở màn hình có số liệu theo kỳ.
+  const coChonKy =
+    ['nha', 'giaodich', 'baocao'].includes(tab) || (tab === 'khac' && manKhac === 'ngansach')
+
   return (
     <div className="mx-auto min-h-screen max-w-md pb-24">
-      {tab !== 'nhap' && (
+      {coChonKy && (
       <header className="sticky top-0 z-30 bg-slate-100/95 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur">
         <div className="flex items-center justify-between">
           <button
@@ -266,7 +255,6 @@ export default function App() {
             }}
             tongThu={tongThu}
             tongChi={tongChi}
-            topChi={topChi}
             canhBao={canhBao}
             onXemNganSach={() => {
               setTab('khac')
@@ -292,22 +280,6 @@ export default function App() {
 
         {tab === 'khac' && !manKhac && (
           <div className="space-y-3">
-            {(phaiThu > 0 || phaiTra > 0) && (
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white px-4 py-3">
-                  <div className="text-xs text-slate-500">Còn phải thu</div>
-                  <div className="text-lg font-bold tabular-nums text-green-600">
-                    {formatTien(phaiThu)}
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-white px-4 py-3">
-                  <div className="text-xs text-slate-500">Còn phải trả</div>
-                  <div className="text-lg font-bold tabular-nums text-red-600">
-                    {formatTien(phaiTra)}
-                  </div>
-                </div>
-              </div>
-            )}
             <div className="overflow-hidden rounded-3xl bg-white">
               {MUC_KHAC.map((m, i) => (
                 <button
@@ -317,10 +289,7 @@ export default function App() {
                     i > 0 ? 'border-t border-slate-100' : ''
                   }`}
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold">{m.ten}</span>
-                    <span className="block text-sm text-slate-500">{m.mo}</span>
-                  </span>
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold">{m.ten}</span>
                   {m.id === 'dinhky' && soDinhKyDenHan > 0 && (
                     <span className="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
                       {soDinhKyDenHan}
@@ -443,7 +412,10 @@ export default function App() {
 
       <GiaoDichForm
         mo={formMo}
-        dong={() => setFormMo(false)}
+        dong={() => {
+          setFormMo(false)
+          setDangSua(null)
+        }}
         danhMuc={data.danhMuc}
         tatCaGiaoDich={data.giaoDich}
         giaoDich={dangSua}

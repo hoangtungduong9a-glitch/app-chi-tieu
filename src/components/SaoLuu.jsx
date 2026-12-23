@@ -97,23 +97,6 @@ export default function SaoLuu({ data, onNhap, onDatCaiDat }) {
   return (
     <div className="space-y-4">
       <div className="rounded-3xl bg-white p-4">
-        <div className="text-sm font-semibold text-slate-600">Dữ liệu hiện có</div>
-        <div className="mt-2 grid grid-cols-4 gap-2 text-center">
-          {[
-            ['Giao dịch', data.giaoDich.length],
-            ['Danh mục', data.danhMuc.length],
-            ['Định kỳ', data.dinhKy.length],
-            ['Vay mượn', data.vayMuon.length]
-          ].map(([t, v]) => (
-            <div key={t} className="rounded-2xl bg-slate-50 px-1 py-3">
-              <div className="text-xl font-bold tabular-nums">{v}</div>
-              <div className="text-[11px] text-slate-500">{t}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="rounded-3xl bg-white p-4">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-semibold text-slate-600">Google Drive</span>
           <span className={`text-sm ${daNoi ? 'text-green-600' : 'text-slate-400'}`}>
@@ -200,9 +183,8 @@ export default function SaoLuu({ data, onNhap, onDatCaiDat }) {
       )}
       {loi && <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">{loi}</div>}
 
-      <div className="rounded-2xl bg-white px-4 py-3 text-sm leading-relaxed text-slate-500">
-        Dữ liệu lưu trên máy. Khi bật Google Drive, app chỉ tạo và sửa đúng một file sao lưu trong
-        Drive của anh, không đọc được file nào khác.
+      <div className="px-1 text-sm text-slate-500">
+        Dữ liệu chỉ nằm trên máy này cho đến khi anh sao lưu.
       </div>
     </div>
   )

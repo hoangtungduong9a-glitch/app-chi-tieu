@@ -63,58 +63,53 @@ export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, o
     setBtTra('')
   }
 
-  function nhomKhoan(loc, nhan, trong) {
+  function nhomKhoan(loc, nhan) {
     const ds = vayMuon.filter(loc)
+    if (ds.length === 0) return null
     return (
       <div>
         <div className="mb-1.5 px-1 text-sm font-semibold text-slate-600">{nhan}</div>
-        {ds.length === 0 ? (
-          <div className="rounded-3xl bg-white px-4 py-6 text-center text-sm text-slate-500">
-            {trong}
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-3xl bg-white">
-            {ds.map((vm, i) => {
-              const { daTra, conLai, xong } = tinhKhoanVay(vm)
-              const tiLe = vm.soTien > 0 ? (daTra / vm.soTien) * 100 : 0
-              return (
-                <button
-                  key={vm.id}
-                  onClick={() => setXemId(vm.id)}
-                  className={`block w-full px-4 py-3.5 text-left active:bg-slate-50 ${
-                    i > 0 ? 'border-t border-slate-100' : ''
-                  }`}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="min-w-0 truncate text-[15px] font-medium">
-                      {vm.doiTac}
-                      {vm.ghiChu ? ` · ${vm.ghiChu}` : ''}
-                    </span>
-                    <span
-                      className={`shrink-0 tabular-nums font-semibold ${
-                        xong ? 'text-slate-400' : vm.chieu === 'chovay' ? 'text-green-600' : 'text-red-600'
-                      }`}
-                    >
-                      {xong ? 'Xong' : formatTien(conLai)}
-                    </span>
+        <div className="overflow-hidden rounded-3xl bg-white">
+          {ds.map((vm, i) => {
+            const { daTra, conLai, xong } = tinhKhoanVay(vm)
+            const tiLe = vm.soTien > 0 ? (daTra / vm.soTien) * 100 : 0
+            return (
+              <button
+                key={vm.id}
+                onClick={() => setXemId(vm.id)}
+                className={`block w-full px-4 py-3.5 text-left active:bg-slate-50 ${
+                  i > 0 ? 'border-t border-slate-100' : ''
+                }`}
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 truncate text-[15px] font-medium">
+                    {vm.doiTac}
+                    {vm.ghiChu ? ` · ${vm.ghiChu}` : ''}
+                  </span>
+                  <span
+                    className={`shrink-0 tabular-nums font-semibold ${
+                      xong ? 'text-slate-400' : vm.chieu === 'chovay' ? 'text-green-600' : 'text-red-600'
+                    }`}
+                  >
+                    {xong ? 'Xong' : formatTien(conLai)}
+                  </span>
+                </div>
+                <div className="mt-0.5 text-sm text-slate-500">
+                  {nhanNgay(vm.ngay)} · gốc {formatTien(vm.soTien)}
+                  {daTra > 0 && !xong ? ` · đã trả ${formatTien(daTra)}` : ''}
+                </div>
+                {!xong && daTra > 0 && (
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-green-600"
+                      style={{ width: `${Math.min(tiLe, 100)}%` }}
+                    />
                   </div>
-                  <div className="mt-0.5 text-sm text-slate-500">
-                    {nhanNgay(vm.ngay)} · gốc {formatTien(vm.soTien)}
-                    {daTra > 0 && !xong ? ` · đã trả ${formatTien(daTra)}` : ''}
-                  </div>
-                  {!xong && daTra > 0 && (
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className="h-full rounded-full bg-green-600"
-                        style={{ width: `${Math.min(tiLe, 100)}%` }}
-                      />
-                    </div>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        )}
+                )}
+              </button>
+            )
+          })}
+        </div>
       </div>
     )
   }
@@ -141,23 +136,14 @@ export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, o
         + Thêm khoản vay mượn
       </Nut>
 
-      {nhomKhoan(
-        (x) => x.chieu === 'chovay' && !tinhKhoanVay(x).xong,
-        'Mình cho vay',
-        'Không có khoản nào đang cho vay.'
+      {vayMuon.length === 0 && (
+        <div className="rounded-3xl bg-white px-4 py-8 text-center text-slate-500">
+          Chưa có khoản nào.
+        </div>
       )}
-      {nhomKhoan(
-        (x) => x.chieu === 'divay' && !tinhKhoanVay(x).xong,
-        'Mình đi vay',
-        'Không có khoản nào đang nợ.'
-      )}
-      {vayMuon.some((x) => tinhKhoanVay(x).xong) &&
-        nhomKhoan((x) => tinhKhoanVay(x).xong, 'Đã tất toán', '')}
-
-      <div className="rounded-2xl bg-white px-4 py-3 text-sm leading-relaxed text-slate-500">
-        Khoản vay mượn có tính vào Tổng tiền đang có, nhưng không tính vào tổng thu và tổng chi của
-        kỳ, vì đây không phải khoản tiêu thật.
-      </div>
+      {nhomKhoan((x) => x.chieu === 'chovay' && !tinhKhoanVay(x).xong, 'Mình cho vay')}
+      {nhomKhoan((x) => x.chieu === 'divay' && !tinhKhoanVay(x).xong, 'Mình đi vay')}
+      {nhomKhoan((x) => tinhKhoanVay(x).xong, 'Đã tất toán')}
 
       <Sheet
         mo={mo}
@@ -197,7 +183,7 @@ export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, o
 
           <div>
             <Nhan>Số tiền</Nhan>
-            <ODongTien bieuThuc={bieuThuc} onXoaHet={() => setBieuThuc('')} />
+            <ODongTien bieuThuc={bieuThuc} />
             <div className="mt-2">
               <BanPhimSo onPhim={(p) => setBieuThuc((b) => bamPhim(b, p))} />
             </div>
@@ -258,7 +244,7 @@ export default function VayMuon({ vayMuon, onThem, onSua, onXoa, onThemLanTra, o
 
             <div>
               <Nhan>Ghi một lần trả</Nhan>
-              <ODongTien bieuThuc={btTra} onXoaHet={() => setBtTra('')} />
+              <ODongTien bieuThuc={btTra} />
               <div className="mt-2">
                 <BanPhimSo onPhim={(p) => setBtTra((b) => bamPhim(b, p))} />
               </div>

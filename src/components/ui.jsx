@@ -85,7 +85,7 @@ export function Nut({ children, bien = 'chinh', className = '', ...rest }) {
 }
 
 // Ô hiển thị số tiền đang gõ, dùng chung với BanPhimSo bên dưới.
-export function ODongTien({ bieuThuc, onXoaHet }) {
+export function ODongTien({ bieuThuc }) {
   const so = parseTienTat(bieuThuc)
   const coGoTat = /[ktr]/i.test(bieuThuc || '')
   return (
@@ -104,15 +104,6 @@ export function ODongTien({ bieuThuc, onXoaHet }) {
         <div className="mt-1 text-right text-sm font-medium text-slate-500">
           = {formatTien(so)} đ
         </div>
-      )}
-      {bieuThuc && (
-        <button
-          onClick={onXoaHet}
-          className="absolute left-2 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full text-slate-400 active:bg-slate-200"
-          aria-label="Xóa hết"
-        >
-          ⨯
-        </button>
       )}
     </div>
   )
@@ -181,7 +172,7 @@ export function ChonNhom({ gia, onChon, nhomDanhMuc }) {
       </div>
       {nhomDanhMuc && gia !== nhomDanhMuc && (
         <div className="mt-1.5 px-1 text-xs text-slate-500">
-          Khoản này được xếp khác mặc định của danh mục, chỉ áp dụng cho giao dịch này.
+          Chỉ áp dụng cho giao dịch này.
         </div>
       )}
     </div>

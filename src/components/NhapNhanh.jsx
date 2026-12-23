@@ -83,7 +83,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu }) {
         ))}
       </div>
 
-      <ODongTien bieuThuc={bieuThuc} onXoaHet={() => setBieuThuc('')} />
+      <ODongTien bieuThuc={bieuThuc} />
 
       <div className="grid grid-cols-3 gap-2">
         {ds.map((d) => (

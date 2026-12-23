@@ -10,7 +10,6 @@ export default function TongQuan({
   onChonGiaoDich,
   tongThu,
   tongChi,
-  topChi,
   canhBao,
   onXemNganSach,
   gdGanNhat,
@@ -19,7 +18,6 @@ export default function TongQuan({
   tranMuon,
   onXemTranMuon
 }) {
-  const soDu = tongThu - tongChi
   return (
     <div className="space-y-3">
       <div className="rounded-3xl bg-slate-900 px-5 py-6 text-white">
@@ -29,13 +27,7 @@ export default function TongQuan({
         >
           {formatTienCoDau(tongTichLuy)} <span className="text-2xl font-semibold">đ</span>
         </div>
-        <div className="mt-4 flex items-baseline justify-between rounded-2xl bg-white/10 px-4 py-3">
-          <span className="text-xs text-slate-300">Số dư kỳ này</span>
-          <span className={`text-xl font-bold tabular-nums ${soDu < 0 ? 'text-red-300' : ''}`}>
-            {formatTienCoDau(soDu)} đ
-          </span>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white/10 px-4 py-3">
             <div className="text-xs text-slate-300">Tổng thu</div>
             <div className="text-lg font-semibold tabular-nums text-green-300">
@@ -67,10 +59,6 @@ export default function TongQuan({
 
       {chiaNhomKy.tong > 0 && (
         <div className="rounded-3xl bg-white p-4">
-          <div className="mb-3 flex items-baseline justify-between">
-            <span className="text-sm font-semibold text-slate-600">Thiết yếu và Muốn</span>
-            <span className="text-sm text-slate-400">kỳ này</span>
-          </div>
           <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">
             <div
               className="bg-sky-600"
@@ -91,7 +79,7 @@ export default function TongQuan({
                 {formatTien(chiaNhomKy.thietYeu)}
               </div>
               <div className="text-sm text-slate-400">
-                {Math.round((chiaNhomKy.thietYeu / chiaNhomKy.tong) * 100)}% khoản chi
+                {Math.round((chiaNhomKy.thietYeu / chiaNhomKy.tong) * 100)}%
               </div>
             </div>
             <div>
@@ -101,12 +89,12 @@ export default function TongQuan({
               </div>
               <div className="text-lg font-bold tabular-nums">{formatTien(chiaNhomKy.muon)}</div>
               <div className="text-sm text-slate-400">
-                {Math.round((chiaNhomKy.muon / chiaNhomKy.tong) * 100)}% khoản chi
+                {Math.round((chiaNhomKy.muon / chiaNhomKy.tong) * 100)}%
               </div>
             </div>
           </div>
 
-          {tranMuon > 0 ? (
+          {tranMuon > 0 && (
             <button onClick={onXemTranMuon} className="mt-3 block w-full text-left">
               <div className="mb-1 flex items-baseline justify-between text-sm">
                 <span className="text-slate-500">Trần chi nhóm Muốn</span>
@@ -131,13 +119,6 @@ export default function TongQuan({
                   Vượt {formatTien(chiaNhomKy.muon - tranMuon)} đ
                 </div>
               )}
-            </button>
-          ) : (
-            <button
-              onClick={onXemTranMuon}
-              className="mt-3 w-full rounded-xl bg-slate-100 py-2.5 text-sm font-semibold text-slate-600 active:bg-slate-200"
-            >
-              Đặt trần chi cho nhóm Muốn
             </button>
           )}
         </div>
@@ -174,27 +155,6 @@ export default function TongQuan({
         onChonGiaoDich={onChonGiaoDich}
       />
 
-      {topChi.length > 0 && (
-        <div className="rounded-3xl bg-white p-4">
-          <div className="mb-3 text-sm font-semibold text-slate-600">Chi nhiều nhất</div>
-          <div className="space-y-3">
-            {topChi.map((c) => (
-              <div key={c.id}>
-                <div className="mb-1 flex items-baseline justify-between text-[15px]">
-                  <span className="font-medium">{c.ten}</span>
-                  <span className="tabular-nums font-semibold">{formatTien(c.tong)}</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: `${c.phanTram}%`, background: c.mau }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }

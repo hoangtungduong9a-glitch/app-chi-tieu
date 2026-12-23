@@ -180,7 +180,7 @@ export default function DinhKy({ danhMuc, giaoDich, dinhKy, danhMucMap, onThem, 
 
           <div>
             <Nhan>Số tiền</Nhan>
-            <ODongTien bieuThuc={bieuThuc} onXoaHet={() => setBieuThuc('')} />
+            <ODongTien bieuThuc={bieuThuc} />
             <div className="mt-2">
               <BanPhimSo onPhim={(p) => setBieuThuc((b) => bamPhim(b, p))} />
             </div>

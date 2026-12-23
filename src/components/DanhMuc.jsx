@@ -134,9 +134,6 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
             <div>
               <Nhan>Nhóm mặc định</Nhan>
               <ChonNhom gia={nhom} onChon={setNhom} />
-              <div className="mt-1.5 px-1 text-sm text-slate-500">
-                Từng giao dịch vẫn đổi được khi nhập, không bị khoá theo danh mục.
-              </div>
             </div>
           )}
 
