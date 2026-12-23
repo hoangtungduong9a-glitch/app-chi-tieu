@@ -118,14 +118,17 @@ export function formatGon(v) {
 }
 
 // Xếp danh mục theo tần suất dùng gần đây, hay dùng nhất lên đầu.
-export function xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai, soGanNhat = 40) {
+// Danh mục đã ẩn không hiện, trừ mục đang được dùng ở khoản đang sửa (giuId).
+export function xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai, giuId = null) {
   const gan = giaoDich
     .filter((g) => g.loai === loai)
     .sort((a, b) => b.ngay.localeCompare(a.ngay))
-    .slice(0, soGanNhat)
+    .slice(0, 40)
   const diem = {}
   for (const g of gan) diem[g.danhMucId] = (diem[g.danhMucId] || 0) + 1
-  return danhMuc.filter((d) => d.loai === loai).sort((a, b) => (diem[b.id] || 0) - (diem[a.id] || 0))
+  return danhMuc
+    .filter((d) => d.loai === loai && (!d.an || d.id === giuId))
+    .sort((a, b) => (diem[b.id] || 0) - (diem[a.id] || 0))
 }
 
 // ===== Thiết yếu và Muốn =====
@@ -136,16 +139,19 @@ export function nhomCuaGiaoDich(gd, danhMucMap) {
   return danhMucMap[gd.danhMucId]?.nhom || 'thietyeu'
 }
 
-export const TEN_NHOM = { thietyeu: 'Thiết yếu', muon: 'Muốn' }
+export const TEN_NHOM = { thietyeu: 'Thiết yếu', muon: 'Muốn', tietkiem: 'Để dành' }
 
-// Chia tổng chi của một danh sách giao dịch thành hai nhóm.
+// Chia tổng chi thành hai nhóm. Tiết kiệm tách riêng vì không phải tiền tiêu.
 export function chiaNhom(giaoDich, danhMucMap) {
   let thietYeu = 0
   let muon = 0
+  let tietKiem = 0
   for (const g of giaoDich) {
     if (g.loai !== 'chi') continue
-    if (nhomCuaGiaoDich(g, danhMucMap) === 'muon') muon += g.soTien
+    const nhom = nhomCuaGiaoDich(g, danhMucMap)
+    if (nhom === 'muon') muon += g.soTien
+    else if (nhom === 'tietkiem') tietKiem += g.soTien
     else thietYeu += g.soTien
   }
-  return { thietYeu, muon, tong: thietYeu + muon }
+  return { thietYeu, muon, tietKiem, tong: thietYeu + muon }
 }

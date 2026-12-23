@@ -102,7 +102,7 @@ export default function NhapSaoKe({
       ngay: x.ngay,
       ghiChu: x.noiDung.slice(0, 160),
       sk: x.sk,
-      ...(x.loai === 'chi' && x.nhom && x.nhom !== nhomGoc(x.danhMucId) ? { nhom: x.nhom } : {})
+      ...(x.loai === 'chi' && nhomGoc(x.danhMucId) !== 'tietkiem' && x.nhom && x.nhom !== nhomGoc(x.danhMucId) ? { nhom: x.nhom } : {})
     }))
     const ids = onLuu(moi)
     const tong = (loai) => moi.filter((x) => x.loai === loai).reduce((s, x) => s + x.soTien, 0)
@@ -194,14 +194,14 @@ export default function NhapSaoKe({
                 Chọn danh mục
               </option>
               {danhMuc
-                .filter((d) => d.loai === x.loai)
+                .filter((d) => d.loai === x.loai && !d.an)
                 .map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.ten}
                   </option>
                 ))}
             </select>
-            {x.loai === 'chi' && x.danhMucId && (
+            {x.loai === 'chi' && x.danhMucId && nhomGoc(x.danhMucId) !== 'tietkiem' && (
               <button
                 onClick={() => sua(i, { nhom: nhom === 'muon' ? 'thietyeu' : 'muon' })}
                 className={`min-h-[44px] w-24 shrink-0 rounded-xl text-sm font-semibold text-white ${

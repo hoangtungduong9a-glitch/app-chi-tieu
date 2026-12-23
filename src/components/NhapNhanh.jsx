@@ -20,7 +20,7 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh }) {
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
   // Chưa chọn danh mục thì chưa có nhóm mặc định, hai nút hiện sẵn nhưng để trống.
   const nhomDanhMuc = dmChon ? dmChon.nhom || 'thietyeu' : null
-  const nhomHienTai = nhom || nhomDanhMuc
+  const nhomHienTai = nhomDanhMuc === 'tietkiem' ? nhomDanhMuc : nhom || nhomDanhMuc
 
   // Đổi Chi/Thu thì bỏ chọn danh mục của loại cũ.
   useEffect(() => {
@@ -84,18 +84,17 @@ export default function NhapNhanh({ danhMuc, giaoDich, onLuu, onAnh }) {
 
       <ODongTien bieuThuc={bieuThuc} />
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         {ds.map((d) => (
           <button
             key={d.id}
             onClick={() => setDanhMucId(d.id)}
-            className={`flex min-h-[46px] items-center gap-1.5 rounded-xl border px-2 text-left text-[13px] font-medium leading-tight ${
+            className={`flex min-h-[46px] items-center justify-center rounded-xl border px-1 text-center text-[13px] font-medium leading-tight ${
               danhMucId === d.id
                 ? 'border-slate-900 bg-slate-900 text-white'
                 : 'border-slate-200 bg-white text-slate-700'
             }`}
           >
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: d.mau }} />
             <span className="line-clamp-2">{d.ten}</span>
           </button>
         ))}

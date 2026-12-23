@@ -26,7 +26,8 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
   )
 
   // Phân bổ theo thu nhập của kỳ, đối chiếu quy tắc 50/30/20.
-  const conLai = tongThu - tongChi
+  // Tiền đã gửi tiết kiệm và tiền chưa tiêu đều là phần để dành.
+  const conLai = tongThu - tongChi + chia.tietKiem
   const pt = (v) => (tongThu > 0 ? Math.round((v / tongThu) * 100) : 0)
   const kyTruoc = dichThang(ky, -1)
 
@@ -36,12 +37,13 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
     for (let i = 5; i >= 0; i--) {
       const k = dichThang(ky, -i)
       const gdKy = giaoDich.filter((g) => kyCuaNgay(g.ngay) === k)
-      ds.push({ ky: k, ...chiaNhom(gdKy, danhMucMap) })
+      const c = chiaNhom(gdKy, danhMucMap)
+      ds.push({ ky: k, ...c, ca: c.tong + c.tietKiem })
     }
     return ds
   }, [ky, giaoDich, danhMucMap])
 
-  const maxCot = Math.max(...sauKy.map((x) => x.tong), 1)
+  const maxCot = Math.max(...sauKy.map((x) => x.ca), 1)
 
   // Chi theo danh mục của kỳ trước, dùng để tính mức tăng giảm.
   const chiKyTruoc = useMemo(() => {
@@ -156,7 +158,7 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
         )}
       </div>
 
-      {tongThu > 0 && chia.tong > 0 && (
+      {tongThu > 0 && tongChi > 0 && (
         <div className="rounded-3xl bg-white p-4">
           <div className="mb-3 text-sm font-semibold text-slate-600">
             So với thu nhập (mốc 50/30/20)
@@ -164,7 +166,7 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
           {[
             { ten: 'Thiết yếu', muc: 50, thuc: pt(chia.thietYeu), tien: chia.thietYeu, mau: 'bg-sky-600' },
             { ten: 'Muốn', muc: 30, thuc: pt(chia.muon), tien: chia.muon, mau: 'bg-amber-500' },
-            { ten: 'Còn lại để dành', muc: 20, thuc: pt(conLai), tien: conLai, mau: 'bg-green-600' }
+            { ten: 'Để dành', muc: 20, thuc: pt(conLai), tien: conLai, mau: 'bg-green-600' }
           ].map((x) => (
             <div key={x.ten} className="mb-2.5">
               <div className="flex items-baseline justify-between text-sm">
@@ -175,7 +177,7 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
                 <span className="tabular-nums">
                   <span
                     className={`font-semibold ${
-                      x.ten === 'Còn lại để dành'
+                      x.ten === 'Để dành'
                         ? x.thuc >= x.muc
                           ? 'text-green-600'
                           : 'text-amber-600'
@@ -213,15 +215,16 @@ export default function BaoCao({ ky, giaoDich, danhMucMap, chiTheoDanhMuc, tongC
           {sauKy.map((x) => (
             <div key={x.ky} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-[11px] font-semibold tabular-nums text-slate-500">
-                {x.tong ? formatGon(-x.tong).replace('−', '') : ''}
+                {x.ca ? formatGon(-x.ca).replace('−', '') : ''}
               </span>
               <div
                 className="flex w-full flex-col overflow-hidden rounded-t-lg bg-slate-200"
-                style={{ height: `${Math.max(Math.round((x.tong / maxCot) * 110), 3)}px` }}
+                style={{ height: `${Math.max(Math.round((x.ca / maxCot) * 110), 3)}px` }}
               >
-                {x.tong > 0 && (
+                {x.ca > 0 && (
                   <>
-                    <div className="bg-amber-500" style={{ height: `${(x.muon / x.tong) * 100}%` }} />
+                    <div className="bg-green-600" style={{ height: `${(x.tietKiem / x.ca) * 100}%` }} />
+                    <div className="bg-amber-500" style={{ height: `${(x.muon / x.ca) * 100}%` }} />
                     <div className="flex-1 bg-sky-600" />
                   </>
                 )}

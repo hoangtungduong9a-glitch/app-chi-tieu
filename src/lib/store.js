@@ -4,13 +4,15 @@ const KEY = 'chi-tieu-v2'
 const KEY_CU = 'chi-tieu-v1'
 
 export const DANH_MUC_MAC_DINH = [
-  { id: 'c-anuong', ten: 'Ăn uống', loai: 'chi', mau: '#ef4444', nhom: 'thietyeu' },
+  { id: 'c-antoi', ten: 'Ăn tối', loai: 'chi', mau: '#ef4444', nhom: 'thietyeu' },
   { id: 'c-dilai', ten: 'Đi lại', loai: 'chi', mau: '#f97316', nhom: 'thietyeu' },
-  { id: 'c-nhao', ten: 'Nhà ở/Điện nước', loai: 'chi', mau: '#eab308', nhom: 'thietyeu' },
-  { id: 'c-suckhoe', ten: 'Sức khỏe', loai: 'chi', mau: '#22c55e', nhom: 'thietyeu' },
-  { id: 'c-hoctap', ten: 'Học tập', loai: 'chi', mau: '#06b6d4', nhom: 'thietyeu' },
-  { id: 'c-giaitri', ten: 'Giải trí', loai: 'chi', mau: '#8b5cf6', nhom: 'muon' },
+  { id: 'c-muasam', ten: 'Mua sắm', loai: 'chi', mau: '#8b5cf6', nhom: 'muon' },
+  { id: 'c-anvat', ten: 'Ăn vặt', loai: 'chi', mau: '#eab308', nhom: 'muon' },
+  { id: 'c-ai', ten: 'AI', loai: 'chi', mau: '#0ea5e9', nhom: 'muon' },
+  { id: 'c-dienthoai', ten: 'Tiền điện thoại', loai: 'chi', mau: '#06b6d4', nhom: 'thietyeu' },
   { id: 'c-hieuhi', ten: 'Hiếu hỉ', loai: 'chi', mau: '#ec4899', nhom: 'thietyeu' },
+  { id: 'c-thuoc', ten: 'Thuốc', loai: 'chi', mau: '#22c55e', nhom: 'thietyeu' },
+  { id: 'c-tietkiem', ten: 'Tiết kiệm', loai: 'chi', mau: '#16a34a', nhom: 'tietkiem' },
   { id: 'c-khac', ten: 'Khác', loai: 'chi', mau: '#64748b', nhom: 'muon' },
   { id: 't-luong', ten: 'Lương', loai: 'thu', mau: '#16a34a' },
   { id: 't-thuong', ten: 'Thưởng', loai: 'thu', mau: '#0ea5e9' },
@@ -33,16 +35,47 @@ const MAC_DINH = {
   dinhKy: [],
   // vayMuon: sổ cho vay / đi vay, mỗi khoản có danh sách lần trả
   vayMuon: [],
-  caiDat: { driveClientId: '', xuatLanCuoi: null, dongBoLanCuoi: null }
+  // boDanhMuc: phiên bản bộ danh mục, để chỉ chuyển đổi một lần
+  caiDat: { boDanhMuc: 2, driveClientId: '', xuatLanCuoi: null, dongBoLanCuoi: null }
 }
 
 export function taoId() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 }
 
-// Chuẩn hoá dữ liệu đọc vào, đồng thời nâng cấp bản v1 cũ lên v2.
-function chuanHoa(data) {
+// Thay bộ danh mục chi cũ bằng bộ mới. Mục cũ chưa dùng thì bỏ, mục đã dùng thì ẩn khỏi
+// màn hình nhập nhưng vẫn giữ để giao dịch cũ hiện đúng tên.
+function doiBoDanhMuc(data) {
+  const dung = new Set([
+    ...data.giaoDich.map((g) => g.danhMucId),
+    ...data.dinhKy.map((k) => k.danhMucId),
+    ...Object.values(data.nganSach).flatMap((m) => Object.keys(m))
+  ])
+  const ten = (d) => d.ten.trim().toLowerCase()
+  const cuChi = data.danhMuc.filter((d) => d.loai === 'chi')
+  const moiChi = DANH_MUC_MAC_DINH.filter((d) => d.loai === 'chi').map((d) => {
+    // Trùng tên thì giữ mục cũ để không đứt liên kết với giao dịch.
+    const c = cuChi.find((x) => ten(x) === ten(d))
+    return c ? { ...c, ten: d.ten } : d
+  })
+  const giu = new Set(moiChi.map((d) => d.id))
+  const an = cuChi
+    .filter((c) => !giu.has(c.id) && dung.has(c.id))
+    .map((c) => ({ ...c, an: true }))
+  return {
+    ...data,
+    danhMuc: [...moiChi, ...data.danhMuc.filter((d) => d.loai !== 'chi'), ...an]
+  }
+}
+
+// Chuẩn hoá dữ liệu đọc vào, đồng thời nâng cấp các bản cũ.
+export function chuanHoa(data) {
   if (!data || typeof data !== 'object') return MAC_DINH
+  const kq = docTruong(data)
+  return (data.caiDat?.boDanhMuc || 1) < 2 ? doiBoDanhMuc(kq) : kq
+}
+
+function docTruong(data) {
   return {
     giaoDich: Array.isArray(data.giaoDich) ? data.giaoDich : [],
     danhMuc: (Array.isArray(data.danhMuc) && data.danhMuc.length
@@ -50,14 +83,14 @@ function chuanHoa(data) {
       : DANH_MUC_MAC_DINH
     ).map((d) =>
       d.loai === 'chi' && !d.nhom
-        ? { ...d, nhom: DANH_MUC_MAC_DINH.find((m) => m.id === d.id)?.nhom || 'thietyeu' }
+        ? { ...d, nhom: ['c-giaitri', 'c-khac'].includes(d.id) ? 'muon' : 'thietyeu' }
         : d
     ),
     nganSach: data.nganSach && typeof data.nganSach === 'object' ? data.nganSach : {},
     tranMuon: data.tranMuon && typeof data.tranMuon === 'object' ? data.tranMuon : {},
     dinhKy: Array.isArray(data.dinhKy) ? data.dinhKy : [],
     vayMuon: Array.isArray(data.vayMuon) ? data.vayMuon : [],
-    caiDat: { ...MAC_DINH.caiDat, ...(data.caiDat || {}) }
+    caiDat: { ...MAC_DINH.caiDat, ...(data.caiDat || {}), boDanhMuc: 2 }
   }
 }
 

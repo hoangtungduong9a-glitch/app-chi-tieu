@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChonNhom, Nhan, Nut, O, Sheet } from './ui'
+import { TEN_NHOM } from '../lib/format'
 import { MAU_CHON } from '../lib/store'
 
 export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua, onXoa }) {
@@ -41,8 +42,9 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
     setDangSua(null)
   }
 
-  function nhomDanhMuc(l, nhan) {
-    const ds = danhMuc.filter((d) => d.loai === l)
+  function nhomDanhMuc(loc, nhan) {
+    const ds = danhMuc.filter(loc)
+    if (!ds.length) return null
     return (
       <div>
         <div className="mb-1.5 px-1 text-sm font-semibold text-slate-600">{nhan}</div>
@@ -68,12 +70,13 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
               {d.loai === 'chi' && (
                 <span
                   className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    (d.nhom || 'thietyeu') === 'muon'
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-sky-100 text-sky-700'
+                    {
+                      muon: 'bg-amber-100 text-amber-700',
+                      tietkiem: 'bg-green-100 text-green-700'
+                    }[d.nhom] || 'bg-sky-100 text-sky-700'
                   }`}
                 >
-                  {(d.nhom || 'thietyeu') === 'muon' ? 'Muốn' : 'Thiết yếu'}
+                  {TEN_NHOM[d.nhom] || TEN_NHOM.thietyeu}
                 </span>
               )}
             </button>
@@ -93,8 +96,9 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
       >
         + Thêm danh mục
       </Nut>
-      {nhomDanhMuc('chi', 'Danh mục chi')}
-      {nhomDanhMuc('thu', 'Danh mục thu')}
+      {nhomDanhMuc((d) => d.loai === 'chi' && !d.an, 'Danh mục chi')}
+      {nhomDanhMuc((d) => d.loai === 'thu' && !d.an, 'Danh mục thu')}
+      {nhomDanhMuc((d) => d.an, 'Danh mục cũ, đã ẩn')}
 
       <Sheet
         mo={mo}
@@ -133,7 +137,7 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
           {loai === 'chi' && (
             <div>
               <Nhan>Nhóm mặc định</Nhan>
-              <ChonNhom gia={nhom} onChon={setNhom} />
+              <ChonNhom gia={nhom} onChon={setNhom} coDeDanh />
             </div>
           )}
 
@@ -158,6 +162,18 @@ export default function DanhMuc({ danhMuc, soGiaoDichTheoDanhMuc, onThem, onSua,
 
           <div className="space-y-2 pt-1">
             <Nut onClick={luu}>Lưu</Nut>
+            {dangSua?.an && (
+              <Nut
+                bien="phu"
+                onClick={() => {
+                  onSua(dangSua.id, { an: false })
+                  setMo(false)
+                  setDangSua(null)
+                }}
+              >
+                Dùng lại danh mục này
+              </Nut>
+            )}
             {dangSua && (
               <Nut
                 bien="nguyHiem"

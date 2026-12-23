@@ -14,7 +14,7 @@ export default function DinhKy({ danhMuc, giaoDich, dinhKy, danhMucMap, onThem, 
   const [tuDong, setTuDong] = useState(false)
   const [loi, setLoi] = useState('')
 
-  const ds = xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai)
+  const ds = xepDanhMucTheoTanSuat(danhMuc, giaoDich, loai, dangSua?.danhMucId)
   const soTien = parseTien(bieuThuc)
 
   useEffect(() => {

@@ -11,11 +11,11 @@ export default function GiaoDichForm({ mo, dong, danhMuc, tatCaGiaoDich, giaoDic
   const [nhom, setNhom] = useState(null)
   const [loi, setLoi] = useState('')
 
-  const dsTheoLoai = xepDanhMucTheoTanSuat(danhMuc, tatCaGiaoDich, loai)
+  const dsTheoLoai = xepDanhMucTheoTanSuat(danhMuc, tatCaGiaoDich, loai, giaoDich?.danhMucId)
   const soTien = parseTien(bieuThuc)
   const dmChon = danhMuc.find((d) => d.id === danhMucId)
   const nhomDanhMuc = dmChon?.nhom || 'thietyeu'
-  const nhomHienTai = nhom || nhomDanhMuc
+  const nhomHienTai = nhomDanhMuc === 'tietkiem' ? nhomDanhMuc : nhom || nhomDanhMuc
 
   useEffect(() => {
     if (!mo) return

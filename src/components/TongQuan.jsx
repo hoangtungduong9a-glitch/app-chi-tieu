@@ -93,6 +93,16 @@ export default function TongQuan({
           </div>
         </div>
 
+        {chiaNhomKy.tietKiem > 0 && (
+          <div className="mt-3 flex items-baseline justify-between text-sm">
+            <span className="flex items-center gap-1.5 text-slate-500">
+              <span className="h-2.5 w-2.5 rounded-full bg-green-600" />
+              Đã tiết kiệm
+            </span>
+            <span className="font-semibold tabular-nums">{formatTien(chiaNhomKy.tietKiem)}</span>
+          </div>
+        )}
+
         {tranMuon > 0 && (
           <button onClick={onXemTranMuon} className="mt-3 block w-full text-left">
             <div className="mb-1 flex items-baseline justify-between text-sm">

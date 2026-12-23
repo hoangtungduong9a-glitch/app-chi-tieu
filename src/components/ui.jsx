@@ -140,14 +140,25 @@ export function bamPhim(bieuThuc, phim) {
 }
 
 // Chọn nhóm cho một khoản chi: Thiết yếu hay Muốn.
-export function ChonNhom({ gia, onChon, nhomDanhMuc }) {
+// Danh mục để dành thì không thuộc nhóm nào; coDeDanh cho phép chọn điều đó khi sửa danh mục.
+export function ChonNhom({ gia, onChon, nhomDanhMuc, coDeDanh }) {
+  if (nhomDanhMuc === 'tietkiem') {
+    return (
+      <div className="flex min-h-[52px] items-center justify-center rounded-2xl bg-green-50 text-sm font-medium text-green-700">
+        Tiền để dành, không tính là tiêu
+      </div>
+    )
+  }
   const muc = [
     { v: 'thietyeu', t: 'Thiết yếu', mau: 'bg-sky-600' },
-    { v: 'muon', t: 'Muốn', mau: 'bg-amber-500' }
+    { v: 'muon', t: 'Muốn', mau: 'bg-amber-500' },
+    ...(coDeDanh ? [{ v: 'tietkiem', t: 'Để dành', mau: 'bg-green-600' }] : [])
   ]
   return (
     <div>
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-200/70 p-1">
+      <div
+        className={`grid gap-2 rounded-2xl bg-slate-200/70 p-1 ${coDeDanh ? 'grid-cols-3' : 'grid-cols-2'}`}
+      >
         {muc.map((x) => (
           <button
             key={x.v}

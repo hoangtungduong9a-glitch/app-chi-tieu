@@ -25,7 +25,7 @@ export default function NganSach({
   const [moTran, setMoTran] = useState(false)
   const [tienTran, setTienTran] = useState(0)
 
-  const dsChi = danhMuc.filter((d) => d.loai === 'chi')
+  const dsChi = danhMuc.filter((d) => d.loai === 'chi' && (!d.an || nganSachThang[d.id]))
 
   function moSua(dm) {
     setDangSua(dm)

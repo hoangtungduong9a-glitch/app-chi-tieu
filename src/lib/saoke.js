@@ -140,14 +140,15 @@ export async function docFileSaoKe(file) {
 const TU_KHOA = [
   ['thu', 't-thuong', /\b(tien thuong|thuong (tet|le|quy|nam))\b/],
   ['thu', 't-luong', /\b((tra|tien|ky|nhan|tt) luong|luong (t|thang|ky) ?\d+|salary)\b/],
-  ['chi', 'c-anuong', /\b(tra sua|highlands|starbucks|phuc long|cafe|ca phe|coffee|tra chanh)\b/, 'muon'],
-  ['chi', 'c-anuong', /\b(an sang|an trua|an toi|an com|tien com|com trua|tien an|grab ?food|shopee ?food|nha hang|quan an|winmart|vinmart|sieu thi|bach hoa xanh|co\.? ?op ?mart|di cho|thuc pham)\b/],
-  ['chi', 'c-dilai', /\b(xang|petrolimex|pvoil|grab|xanh sm|taxi|gui xe|ve xe|sua xe|rua xe|vetc|epass|phi cau duong)\b/],
-  ['chi', 'c-nhao', /\b(evn|tien dien|dien luc|tien nuoc|nuoc sach|internet|fpt telecom|vnpt|viettel|mobifone|vinaphone|tien nha|thue nha|tien phong|tien gas|phi chung cu)\b/],
-  ['chi', 'c-suckhoe', /\b(nha thuoc|pharmacity|long chau|an khang|benh vien|phong kham|nha khoa|kham benh|tien thuoc|vien phi)\b/],
-  ['chi', 'c-hoctap', /\b(hoc phi|tien hoc|hoc them|khoa hoc|mua sach|nha sach|truong (mam non|tieu hoc|thcs|thpt))\b/],
-  ['chi', 'c-giaitri', /\b(netflix|spotify|youtube|cgv|xem phim|karaoke|steam|du lich|khach san)\b/],
-  ['chi', 'c-hieuhi', /\b(dam cuoi|mung cuoi|mung tan gia|phung vieng|vieng|hieu hi|dam gio|thoi noi|mung tuoi)\b/]
+  ['chi', 'c-tietkiem', /\b(tiet kiem|gui gop|tich luy)\b/],
+  ['chi', 'c-anvat', /\b(an vat|tra sua|tra chanh|highlands|starbucks|phuc long|cafe|ca phe|coffee|banh ngot|kem|do an vat)\b/],
+  ['chi', 'c-antoi', /\b(an toi|com toi|bua toi)\b/],
+  ['chi', 'c-dilai', /\b(xang|petrolimex|pvoil|grab(?! ?food)|xanh sm|taxi|gui xe|ve xe|sua xe|rua xe|vetc|epass|phi cau duong)\b/],
+  ['chi', 'c-ai', /\b(chatgpt|openai|claude|anthropic|gemini|copilot|midjourney|cursor|(goi|tien|mua) ai)\b/],
+  ['chi', 'c-dienthoai', /\b(tien dien thoai|nap (the|tien) (dt|dien thoai)|nap dt|cuoc (di dong|dt|dien thoai)|viettel|mobifone|vinaphone|vietnamobile)\b/],
+  ['chi', 'c-thuoc', /\b(nha thuoc|quay thuoc|pharmacity|long chau|an khang|tien thuoc|mua thuoc)\b/],
+  ['chi', 'c-hieuhi', /\b(dam cuoi|mung cuoi|mung tan gia|phung vieng|vieng|hieu hi|dam gio|thoi noi|mung tuoi)\b/],
+  ['chi', 'c-muasam', /\b(mua sam|shopee(?! ?food)|lazada|tiki|tiktok ?shop|quan ao|giay dep|dien may xanh|the gioi di dong)\b/]
 ]
 
 const TU_THUA = new Set(
@@ -179,7 +180,7 @@ function cachNgay(a, b) {
 
 // Gắn danh mục, nhóm và đánh dấu khoản đã có trong sổ.
 export function phanLoai(ds, giaoDich, danhMuc) {
-  const map = Object.fromEntries(danhMuc.map((d) => [d.id, d]))
+  const map = Object.fromEntries(danhMuc.filter((d) => !d.an).map((d) => [d.id, d]))
   const daNhap = new Set(giaoDich.map((g) => g.sk).filter(Boolean))
   // Khoản mới ghi gần đây được ưu tiên khi học theo thói quen.
   const lichSu = giaoDich
@@ -206,7 +207,6 @@ export function phanLoai(ds, giaoDich, danhMuc) {
       const khop = TU_KHOA.find(([loai, id, re]) => loai === x.loai && map[id] && re.test(nd))
       if (khop) {
         danhMucId = khop[1]
-        nhom = khop[3] || null
       }
     }
 
