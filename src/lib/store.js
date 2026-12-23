@@ -92,6 +92,18 @@ export function useStore() {
     return id
   }, [])
 
+  // Ghi nhiều giao dịch một lần khi nhập sao kê, trả về các id để hoàn tác.
+  const themNhieuGiaoDich = useCallback((ds) => {
+    const moi = ds.map((gd) => ({ ...gd, id: taoId() }))
+    setData((d) => ({ ...d, giaoDich: [...d.giaoDich, ...moi] }))
+    return moi.map((g) => g.id)
+  }, [])
+
+  const xoaNhieuGiaoDich = useCallback((ids) => {
+    const bo = new Set(ids)
+    setData((d) => ({ ...d, giaoDich: d.giaoDich.filter((x) => !bo.has(x.id)) }))
+  }, [])
+
   const suaGiaoDich = useCallback((id, gd) => {
     setData((d) => ({
       ...d,
@@ -263,6 +275,8 @@ export function useStore() {
   return {
     data,
     themGiaoDich,
+    themNhieuGiaoDich,
+    xoaNhieuGiaoDich,
     suaGiaoDich,
     xoaGiaoDich,
     themDanhMuc,

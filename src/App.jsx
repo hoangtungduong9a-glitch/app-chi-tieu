@@ -19,6 +19,7 @@ import DanhMuc from './components/DanhMuc'
 import DinhKy from './components/DinhKy'
 import VayMuon from './components/VayMuon'
 import BaoCao from './components/BaoCao'
+import NhapSaoKe from './components/NhapSaoKe'
 import SaoLuu from './components/SaoLuu'
 import { anhHuongTienMat, cacKyDenHan } from './lib/nghiepvu'
 import { dayLenDrive } from './lib/drive'
@@ -32,6 +33,7 @@ const TAB = [
 ]
 
 const MUC_KHAC = [
+  { id: 'saoke', ten: 'Nhập sao kê ngân hàng' },
   { id: 'ngansach', ten: 'Hạn mức theo danh mục' },
   { id: 'dinhky', ten: 'Giao dịch định kỳ' },
   { id: 'vaymuon', ten: 'Sổ vay mượn' },
@@ -311,6 +313,23 @@ export default function App() {
               <span className="text-xl">‹</span>
               {MUC_KHAC.find((m) => m.id === manKhac)?.ten}
             </button>
+
+            {manKhac === 'saoke' && (
+              <NhapSaoKe
+                giaoDich={data.giaoDich}
+                danhMuc={data.danhMuc}
+                onLuu={(ds) => {
+                  // Chuyển sang kỳ của khoản mới nhất để mở báo cáo là thấy ngay.
+                  setThang(kyCuaNgay(ds.reduce((m, x) => (x.ngay > m ? x.ngay : m), '')))
+                  return store.themNhieuGiaoDich(ds)
+                }}
+                onHoanTac={store.xoaNhieuGiaoDich}
+                onXemBaoCao={() => {
+                  setTab('baocao')
+                  setManKhac(null)
+                }}
+              />
+            )}
 
             {manKhac === 'ngansach' && (
               <NganSach
